@@ -97,6 +97,9 @@ export const assets = {
   events: {
     technical: '/images/events/technical.jpg',
     cultural: '/images/events/cultural.jpg',
+    theaterRoom: '/images/events/theater-room.jpg',
+    freeFireShowdown: '/images/events/free-fire-showdown.jpg',
+    blindfoldBash: '/images/events/blindfold-bash.jpg',
     gaming:
       'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&q=80&auto=format&fit=crop',
     workshops:
