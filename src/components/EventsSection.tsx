@@ -3,6 +3,7 @@ import { ArrowUpRight, Calendar, MapPin, Ticket, UserCheck } from 'lucide-react'
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
 import { eventChapters, type EventChapter } from '../data/events';
+import { ScrollReveal } from './ScrollFX';
 
 const accentColor: Record<EventChapter['accent'], string> = {
   red: 'var(--magenta)',
@@ -34,16 +35,16 @@ export function EventsSection() {
 
   const renderGrid = (chapters: EventChapter[]) => (
     <div className="events-grid">
-      {chapters.map((chapter) => {
+      {chapters.map((chapter, idx) => {
         const rgb = accentRgb[chapter.accent];
         const src = imgErrors[chapter.id] ? assets.fallbacks.landscape : chapter.image;
 
         return (
-          <article
-            key={chapter.id}
-            className="glow-card event-card"
-            style={{ '--accent': rgb } as React.CSSProperties}
-          >
+          <ScrollReveal key={chapter.id} delayMs={idx * 95}>
+            <article
+              className="glow-card event-card"
+              style={{ '--accent': rgb, height: '100%' } as React.CSSProperties}
+            >
             <div className="event-card__media">
               <img
                 src={src}
@@ -78,7 +79,8 @@ export function EventsSection() {
                 </button>
               </div>
             </div>
-          </article>
+            </article>
+          </ScrollReveal>
         );
       })}
     </div>
@@ -87,17 +89,19 @@ export function EventsSection() {
   return (
     <section id="events" className="cyber-section cyber-section--alt">
       <div className="container">
-        <div className="section-head">
-          <span className="section-eyebrow section-eyebrow--magenta">
-            // Story Arcs // {siteConfig.fullTitle}
-          </span>
-          <h2 className="section-heading">Events Lineup</h2>
-          <p className="section-lead">
-            Organized into two flagship tracks: <strong>Tech Events</strong> and{' '}
-            <strong>Fest Events</strong>. Select any chapter to preview its sample lineup from{' '}
-            <code>src/data/events.ts</code>.
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="section-head">
+            <span className="section-eyebrow section-eyebrow--magenta">
+              // Story Arcs // {siteConfig.fullTitle}
+            </span>
+            <h2 className="section-heading">Events Lineup</h2>
+            <p className="section-lead">
+              Organized into two flagship tracks: <strong>Tech Events</strong> and{' '}
+              <strong>Fest Events</strong>. Select any chapter to preview its sample lineup from{' '}
+              <code>src/data/events.ts</code>.
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div style={{ marginBottom: '3.25rem' }}>
           <div

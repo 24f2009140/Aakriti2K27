@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
@@ -46,6 +46,59 @@ export function HeroSection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [track, setTrack] = useState(eventChapters[0]?.title ?? 'All-Access Fest Pass');
+  const heroRef = useRef<HTMLElement | null>(null);
+  const parallaxRef = useRef<HTMLDivElement | null>(null);
+
+  // Smooth mouse-driven parallax on the hero title stack
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCoarse =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: coarse)').matches;
+    if (prefersReduced || isCoarse) return;
+
+    const section = heroRef.current;
+    const stack = parallaxRef.current;
+    if (!section || !stack) return;
+
+    let tx = 0;
+    let ty = 0;
+    let cx = 0;
+    let cy = 0;
+    let raf = 0;
+
+    const onMove = (e: MouseEvent) => {
+      const rect = section.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      tx = nx * 16;
+      ty = ny * 12;
+    };
+
+    const onLeave = () => {
+      tx = 0;
+      ty = 0;
+    };
+
+    const loop = () => {
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      stack.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0)`;
+      raf = window.requestAnimationFrame(loop);
+    };
+
+    section.addEventListener('mousemove', onMove, { passive: true });
+    section.addEventListener('mouseleave', onLeave);
+    raf = window.requestAnimationFrame(loop);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      section.removeEventListener('mousemove', onMove);
+      section.removeEventListener('mouseleave', onLeave);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -81,7 +134,7 @@ export function HeroSection() {
   };
 
   return (
-    <section id="home" className="hero">
+    <section ref={heroRef} id="home" className="hero">
       <CyberParticleGrid />
 
       {/* HUD Corner Brackets (from first design) */}
@@ -91,7 +144,7 @@ export function HeroSection() {
       <div className="hud-corner br" aria-hidden="true" />
 
       {/* Center Hero Content (EXACT first-design layout populated with OG data) */}
-      <div className="hero-main">
+      <div ref={parallaxRef} className="hero-main hero-stagger">
         <div className="eyebrow">
           System Online &bull; {siteConfig.dates.fullRangeLabel}
         </div>
@@ -166,7 +219,7 @@ export function HeroSection() {
           <strong>NODE:</strong> 18.65&deg;N 79.67&deg;E
         </div>
         <div>
-          <strong>STATUS:</strong> Assignments Deleted
+          <strong>STATUS:</strong> Kernel Online
           <span className="sep">|</span>
           <strong>{siteConfig.editionStamp}</strong>
         </div>

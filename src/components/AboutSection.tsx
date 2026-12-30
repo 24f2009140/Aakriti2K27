@@ -1,5 +1,6 @@
 import { Layers, Sparkles, Trophy, Users } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
+import { ScrollReveal } from './ScrollFX';
 
 const originStats = [
   {
@@ -45,10 +46,11 @@ export function AboutSection() {
     <section id="about" className="cyber-section cyber-section--alt">
       <div className="container">
         <div className="about-grid">
-          <div
-            className="glow-card about-story"
-            style={{ '--accent': '0, 240, 255' } as React.CSSProperties}
-          >
+          <ScrollReveal>
+            <div
+              className="glow-card about-story"
+              style={{ '--accent': '0, 240, 255' } as React.CSSProperties}
+            >
             <span className="section-eyebrow section-eyebrow--magenta">
               // Origin Story // About
             </span>
@@ -69,29 +71,31 @@ export function AboutSection() {
               effortlessly without altering the layout.
             </p>
           </div>
+          </ScrollReveal>
 
           <div className="stats-grid">
-            {originStats.map((stat) => {
+            {originStats.map((stat, idx) => {
               const Icon = stat.icon;
               return (
-                <div
-                  key={stat.code}
-                  className="glow-card stat-card"
-                  style={
-                    {
-                      '--accent': stat.rgb,
-                      '--stat-accent': stat.accent,
-                    } as React.CSSProperties
-                  }
-                >
-                  <div className="stat-card__top">
-                    <span>{stat.code}</span>
-                    <Icon size={17} color={stat.accent} aria-hidden="true" />
+                <ScrollReveal key={stat.code} delayMs={idx * 85}>
+                  <div
+                    className="glow-card stat-card"
+                    style={
+                      {
+                        '--accent': stat.rgb,
+                        '--stat-accent': stat.accent,
+                      } as React.CSSProperties
+                    }
+                  >
+                    <div className="stat-card__top">
+                      <span>{stat.code}</span>
+                      <Icon size={17} color={stat.accent} aria-hidden="true" />
+                    </div>
+                    <div className="stat-card__value">{stat.value}</div>
+                    <div className="stat-card__label">{stat.label}</div>
+                    <p className="stat-card__note">{stat.note}</p>
                   </div>
-                  <div className="stat-card__value">{stat.value}</div>
-                  <div className="stat-card__label">{stat.label}</div>
-                  <p className="stat-card__note">{stat.note}</p>
-                </div>
+                </ScrollReveal>
               );
             })}
           </div>

@@ -1,5 +1,6 @@
 import { CalendarClock, CheckSquare } from 'lucide-react';
 import { scheduleIssues, type ScheduleIssue } from '../data/dates';
+import { ScrollReveal } from './ScrollFX';
 
 const accentColor: Record<ScheduleIssue['accent'], string> = {
   red: 'var(--magenta)',
@@ -19,32 +20,35 @@ export function DatesSection() {
   return (
     <section id="schedule" className="cyber-section">
       <div className="container">
-        <div className="section-head">
-          <span className="section-eyebrow section-eyebrow--cyan">
-            // Issue Timeline // 2K27
-          </span>
-          <h2 className="section-heading">Important Dates &amp; Schedule</h2>
-          <p className="section-lead">
-            Key festival milestones synced from <code>src/data/dates.ts</code>. Replace the
-            clearly marked placeholders once official timings are confirmed.
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="section-head">
+            <span className="section-eyebrow section-eyebrow--cyan">
+              // Issue Timeline // 2K27
+            </span>
+            <h2 className="section-heading">Important Dates &amp; Schedule</h2>
+            <p className="section-lead">
+              Key festival milestones synced from <code>src/data/dates.ts</code>. Replace the
+              clearly marked placeholders once official timings are confirmed.
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div className="dates-grid">
-          {scheduleIssues.map((issue) => {
+          {scheduleIssues.map((issue, idx) => {
             const accent = accentColor[issue.accent];
             const rgb = accentRgb[issue.accent];
             return (
-              <article
-                key={issue.id}
-                className="glow-card date-card"
-                style={
-                  {
-                    '--accent': rgb,
-                    '--issue-accent': accent,
-                  } as React.CSSProperties
-                }
-              >
+              <ScrollReveal key={issue.id} delayMs={idx * 90}>
+                <article
+                  className="glow-card date-card"
+                  style={
+                    {
+                      '--accent': rgb,
+                      '--issue-accent': accent,
+                      height: '100%',
+                    } as React.CSSProperties
+                  }
+                >
                 <div className="date-card__head">
                   <span>{issue.issueLabel}</span>
                   <CalendarClock size={15} aria-hidden="true" />
@@ -73,8 +77,9 @@ export function DatesSection() {
                   </ul>
                 </div>
 
-                <div className="date-card__foot">{issue.isPlaceholderNote}</div>
-              </article>
+                  <div className="date-card__foot">{issue.isPlaceholderNote}</div>
+                </article>
+              </ScrollReveal>
             );
           })}
         </div>

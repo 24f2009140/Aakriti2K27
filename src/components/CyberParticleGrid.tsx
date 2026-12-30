@@ -3,6 +3,12 @@ import { useEffect, useRef } from 'react';
 const PALETTE = ['#00f0ff', '#ff0055', '#fcee0a'];
 const GRID_STEP = 64;
 
+interface RGB {
+  r: number;
+  g: number;
+  b: number;
+}
+
 interface Particle {
   x: number;
   y: number;
@@ -20,6 +26,52 @@ interface Pulse {
   speed: number;
   len: number;
   color: string;
+}
+
+interface Spark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  life: number;
+  decay: number;
+  color: string;
+}
+
+interface Shockwave {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  life: number;
+  color: string;
+}
+
+function hexToRgb(hex: string): RGB {
+  const clean = hex.replace('#', '');
+  return {
+    r: parseInt(clean.slice(0, 2), 16),
+    g: parseInt(clean.slice(2, 4), 16),
+    b: parseInt(clean.slice(4, 6), 16),
+  };
+}
+
+function rgbToCss(c: RGB): string {
+  return `rgb(${c.r}, ${c.g}, ${c.b})`;
+}
+
+/** Neon-bright blend of two pulse colors so collisions glow vibrantly. */
+function mixNeonColors(hexA: string, hexB: string): string {
+  if (hexA === hexB) return hexA;
+  const a = hexToRgb(hexA);
+  const b = hexToRgb(hexB);
+  const mixed: RGB = {
+    r: Math.min(255, Math.round((a.r + b.r) * 0.72)),
+    g: Math.min(255, Math.round((a.g + b.g) * 0.72)),
+    b: Math.min(255, Math.round((a.b + b.b) * 0.72)),
+  };
+  return rgbToCss(mixed);
 }
 
 export function CyberParticleGrid() {
@@ -45,6 +97,8 @@ export function CyberParticleGrid() {
     let frameTick = 0;
     let particles: Particle[] = [];
     const pulses: Pulse[] = [];
+    const sparks: Spark[] = [];
+    const shockwaves: Shockwave[] = [];
     const pointer = { x: -9999, y: -9999, active: false };
 
     const initParticles = () => {
@@ -84,18 +138,70 @@ export function CyberParticleGrid() {
       pointer.active = false;
     };
 
+    const onClick = (e: MouseEvent) => {
+      if (prefersReduced) return;
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('button, a, input, select, [role="dialog"]')) return;
+      const rect = parent.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const cA = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+      const cB = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+      spawnFirework(cx, cy, cA, cB);
+    };
+
+    const spawnFirework = (x: number, y: number, colorA: string, colorB: string) => {
+      const blended = mixNeonColors(colorA, colorB);
+
+      // Keep spark pool capped for rock-solid 60fps
+      if (sparks.length > 260) {
+        sparks.splice(0, 40);
+      }
+
+      const burstCount = 22 + Math.floor(Math.random() * 10);
+      for (let i = 0; i < burstCount; i++) {
+        const angle = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.25;
+        const speed = 1.6 + Math.random() * 4.2;
+        // Majority sparks are the blended color, accented with both parent hues + white core
+        const roll = Math.random();
+        const sparkColor =
+          roll < 0.62 ? blended : roll < 0.8 ? colorA : roll < 0.94 ? colorB : '#ffffff';
+
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 1.4 + Math.random() * 2.1,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.018,
+          color: sparkColor,
+        });
+      }
+
+      shockwaves.push({
+        x,
+        y,
+        radius: 4,
+        maxRadius: 48 + Math.random() * 26,
+        life: 1,
+        color: blended,
+      });
+    };
+
     const maybeSpawnPulse = () => {
-      if (pulses.length > 5 || Math.random() > 0.035) return;
-      const horizontal = Math.random() > 0.4;
+      // Much higher frequency for lively horizontal + vertical streams & collisions
+      if (pulses.length >= 20 || Math.random() > 0.22) return;
+      const horizontal = Math.random() > 0.45;
       const color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
       if (horizontal) {
         const row = Math.floor(Math.random() * Math.max(1, Math.floor(height / GRID_STEP)));
         pulses.push({
           horizontal: true,
-          x: -80,
+          x: -60,
           y: row * GRID_STEP,
           speed: 3.4 + Math.random() * 3.8,
-          len: 65 + Math.random() * 85,
+          len: 68 + Math.random() * 82,
           color,
         });
       } else {
@@ -103,11 +209,47 @@ export function CyberParticleGrid() {
         pulses.push({
           horizontal: false,
           x: col * GRID_STEP,
-          y: -80,
+          y: -60,
           speed: 3.4 + Math.random() * 3.8,
-          len: 65 + Math.random() * 85,
+          len: 68 + Math.random() * 82,
           color,
         });
+      }
+    };
+
+    const detectCollisions = () => {
+      const removed = new Set<number>();
+      const hitRadius = 18;
+
+      for (let i = 0; i < pulses.length; i++) {
+        if (removed.has(i)) continue;
+        const a = pulses[i];
+
+        for (let j = i + 1; j < pulses.length; j++) {
+          if (removed.has(j)) continue;
+          const b = pulses[j];
+
+          // Collide when two pulse heads cross paths closely (usually perpendicular)
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+            const cx = (a.x + b.x) * 0.5;
+            const cy = (a.y + b.y) * 0.5;
+            // Only explode if inside visible viewport
+            if (cx >= 0 && cx <= width && cy >= 0 && cy <= height) {
+              spawnFirework(cx, cy, a.color, b.color);
+              removed.add(i);
+              removed.add(j);
+              break;
+            }
+          }
+        }
+      }
+
+      if (removed.size > 0) {
+        for (let i = pulses.length - 1; i >= 0; i--) {
+          if (removed.has(i)) pulses.splice(i, 1);
+        }
       }
     };
 
@@ -128,35 +270,126 @@ export function CyberParticleGrid() {
 
       if (!prefersReduced) {
         maybeSpawnPulse();
+
+        // Advance pulses
         for (let i = pulses.length - 1; i >= 0; i--) {
           const p = pulses[i];
           if (p.horizontal) {
             p.x += p.speed;
+            if (p.x - p.len > width) pulses.splice(i, 1);
+          } else {
+            p.y += p.speed;
+            if (p.y - p.len > height) pulses.splice(i, 1);
+          }
+        }
+
+        // Check head-on / crossing collisions -> fireworks
+        detectCollisions();
+
+        // Draw surviving pulses with glowing head dot
+        for (let i = 0; i < pulses.length; i++) {
+          const p = pulses[i];
+          if (p.horizontal) {
             const grad = ctx.createLinearGradient(p.x - p.len, p.y, p.x, p.y);
             grad.addColorStop(0, 'transparent');
             grad.addColorStop(1, p.color);
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
             ctx.moveTo(p.x - p.len, p.y + 0.5);
             ctx.lineTo(p.x, p.y + 0.5);
             ctx.stroke();
-            if (p.x - p.len > width) pulses.splice(i, 1);
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y + 0.5, 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = p.color;
+            ctx.fill();
+            ctx.shadowBlur = 0;
           } else {
-            p.y += p.speed;
             const grad = ctx.createLinearGradient(p.x, p.y - p.len, p.x, p.y);
             grad.addColorStop(0, 'transparent');
             grad.addColorStop(1, p.color);
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 2.2;
             ctx.beginPath();
             ctx.moveTo(p.x + 0.5, p.y - p.len);
             ctx.lineTo(p.x + 0.5, p.y);
             ctx.stroke();
-            if (p.y - p.len > height) pulses.splice(i, 1);
+
+            ctx.beginPath();
+            ctx.arc(p.x + 0.5, p.y, 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = p.color;
+            ctx.fill();
+            ctx.shadowBlur = 0;
           }
         }
       }
+      ctx.restore();
+    };
+
+    const drawFireworks = () => {
+      if (sparks.length === 0 && shockwaves.length === 0) return;
+
+      ctx.save();
+      // Expanding collision shockwave rings
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.radius += (sw.maxRadius - sw.radius) * 0.14 + 0.8;
+        sw.life -= 0.036;
+        if (sw.life <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = sw.life * 0.65;
+        ctx.lineWidth = 2 * sw.life;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = sw.color;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // Firework spark trails
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        const prevX = s.x;
+        const prevY = s.y;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.96;
+        s.vy = s.vy * 0.96 + 0.045; // slight drag + gentle gravity
+        s.life -= s.decay;
+
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = s.life;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.size * s.life;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(prevX, prevY);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * s.life * 0.75, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = s.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.globalAlpha = 1;
       ctx.restore();
     };
 
@@ -234,6 +467,7 @@ export function CyberParticleGrid() {
       frameTick += prefersReduced ? 0 : 0.4;
       ctx.clearRect(0, 0, width, height);
       drawGrid(frameTick);
+      drawFireworks();
       drawParticles();
       rafId = window.requestAnimationFrame(tick);
     };
@@ -241,6 +475,7 @@ export function CyberParticleGrid() {
     window.addEventListener('resize', resize);
     parent.addEventListener('mousemove', onMouseMove);
     parent.addEventListener('mouseleave', onMouseLeave);
+    parent.addEventListener('click', onClick);
     resize();
     tick();
 
@@ -249,6 +484,7 @@ export function CyberParticleGrid() {
       window.removeEventListener('resize', resize);
       parent.removeEventListener('mousemove', onMouseMove);
       parent.removeEventListener('mouseleave', onMouseLeave);
+      parent.removeEventListener('click', onClick);
     };
   }, []);
 
