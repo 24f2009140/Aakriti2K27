@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Award, Building2, ChevronDown, ChevronUp, Mail, Search, Users, X } from 'lucide-react';
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
@@ -9,12 +9,98 @@ import {
   type CoordinatorProfile,
 } from '../data/coordinators';
 
-function FacultyCoordinatorDossier({ profile }: { profile: CoordinatorProfile }) {
+const FACULTY_ACCENTS = [
+  '252, 238, 10', // electric yellow (Principal)
+  '0, 240, 255',  // neon cyan
+  '255, 0, 85',   // neon magenta
+];
+
+/**
+ * Clipped scroll-drop wrapper:
+ * - While hidden/falling: `overflow: hidden` keeps the tile strictly inside its
+ *   own slot so it drops from above WITHOUT ever passing in front of other elements.
+ * - Once settled: switches to `overflow: visible` so hover float + outer glow never clip.
+ */
+function DropReveal({
+  delayMs = 0,
+  children,
+}: {
+  delayMs?: number;
+  children: React.ReactNode;
+}) {
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      const id = window.setTimeout(() => {
+        setRevealed(true);
+        setSettled(true);
+      }, 0);
+      return () => window.clearTimeout(id);
+    }
+
+    const node = slotRef.current;
+    if (!node) return;
+
+    let settleTimer: number | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry && entry.isIntersecting) {
+          setRevealed(true);
+          observer.disconnect();
+          settleTimer = window.setTimeout(() => {
+            setSettled(true);
+          }, delayMs + 720);
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' },
+    );
+
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+      if (settleTimer !== undefined) window.clearTimeout(settleTimer);
+    };
+  }, [delayMs]);
+
+  return (
+    <div
+      ref={slotRef}
+      className={`drop-slot ${revealed ? 'drop-slot--in' : ''} ${
+        settled ? 'drop-slot--settled' : ''
+      }`}
+    >
+      <div
+        className="drop-slot__inner"
+        style={{ transitionDelay: revealed ? `${delayMs}ms` : '0ms' }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function FacultyCoordinatorDossier({
+  profile,
+  accentRgb,
+}: {
+  profile: CoordinatorProfile;
+  accentRgb: string;
+}) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
     <article
-      className="cyber-card faculty-dossier"
+      className="glow-card faculty-dossier"
+      style={{ '--accent': accentRgb } as React.CSSProperties}
       aria-label={`Faculty profile: ${profile.name}`}
     >
       <div className="faculty-portrait">
@@ -188,7 +274,7 @@ export function CoordinatorsSection() {
           </p>
         </div>
 
-        {/* 01 // Primary Leadership */}
+        {/* 01 // Primary Leadership (Principal, Vice Principal, Chief Coord) */}
         <div style={{ marginBottom: '3rem' }}>
           <div className="coord-subhead">
             <h3>01 // Primary Leadership</h3>
@@ -197,8 +283,13 @@ export function CoordinatorsSection() {
             </span>
           </div>
           <div className="faculty-stack">
-            {primaryLeadership.map((leader) => (
-              <FacultyCoordinatorDossier key={leader.id} profile={leader} />
+            {primaryLeadership.map((leader, idx) => (
+              <DropReveal key={leader.id} delayMs={idx * 130}>
+                <FacultyCoordinatorDossier
+                  profile={leader}
+                  accentRgb={FACULTY_ACCENTS[idx % FACULTY_ACCENTS.length]}
+                />
+              </DropReveal>
             ))}
           </div>
         </div>
@@ -236,8 +327,13 @@ export function CoordinatorsSection() {
 
             {showFacultyCommittee && (
               <div className="faculty-stack" style={{ marginTop: '1.25rem' }}>
-                {facultyCommittee.map((faculty) => (
-                  <FacultyCoordinatorDossier key={faculty.id} profile={faculty} />
+                {facultyCommittee.map((faculty, idx) => (
+                  <DropReveal key={faculty.id} delayMs={idx * 130}>
+                    <FacultyCoordinatorDossier
+                      profile={faculty}
+                      accentRgb={FACULTY_ACCENTS[(idx + 1) % FACULTY_ACCENTS.length]}
+                    />
+                  </DropReveal>
                 ))}
               </div>
             )}
@@ -308,8 +404,13 @@ export function CoordinatorsSection() {
 
           {filteredStudents.length > 0 ? (
             <div className="student-grid">
-              {filteredStudents.map((student) => (
-                <StudentCoordinatorCard key={student.id} profile={student} />
+              {filteredStudents.map((student, idx) => (
+                <DropReveal
+                  key={`${activeGroup}-${student.id}`}
+                  delayMs={(idx % 4) * 90}
+                >
+                  <StudentCoordinatorCard profile={student} />
+                </DropReveal>
               ))}
             </div>
           ) : (

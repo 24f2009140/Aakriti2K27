@@ -10,6 +10,12 @@ const accentColor: Record<EventChapter['accent'], string> = {
   yellow: 'var(--yellow)',
 };
 
+const accentRgb: Record<EventChapter['accent'], string> = {
+  red: '255, 0, 85',
+  blue: '0, 240, 255',
+  yellow: '252, 238, 10',
+};
+
 export function EventsSection() {
   const [selectedChapter, setSelectedChapter] = useState<EventChapter | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
@@ -29,14 +35,14 @@ export function EventsSection() {
   const renderGrid = (chapters: EventChapter[]) => (
     <div className="events-grid">
       {chapters.map((chapter) => {
-        const accent = accentColor[chapter.accent];
+        const rgb = accentRgb[chapter.accent];
         const src = imgErrors[chapter.id] ? assets.fallbacks.landscape : chapter.image;
 
         return (
           <article
             key={chapter.id}
-            className="cyber-card event-card"
-            style={{ '--ev-accent': accent } as React.CSSProperties}
+            className="glow-card event-card"
+            style={{ '--accent': rgb } as React.CSSProperties}
           >
             <div className="event-card__media">
               <img

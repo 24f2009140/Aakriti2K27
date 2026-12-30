@@ -8,6 +8,13 @@ const accentColor: Record<ScheduleIssue['accent'], string> = {
   cream: 'var(--white)',
 };
 
+const accentRgb: Record<ScheduleIssue['accent'], string> = {
+  red: '255, 0, 85',
+  blue: '0, 240, 255',
+  yellow: '252, 238, 10',
+  cream: '244, 247, 255',
+};
+
 export function DatesSection() {
   return (
     <section id="schedule" className="cyber-section">
@@ -26,11 +33,17 @@ export function DatesSection() {
         <div className="dates-grid">
           {scheduleIssues.map((issue) => {
             const accent = accentColor[issue.accent];
+            const rgb = accentRgb[issue.accent];
             return (
               <article
                 key={issue.id}
-                className="cyber-card date-card"
-                style={{ '--issue-accent': accent } as React.CSSProperties}
+                className="glow-card date-card"
+                style={
+                  {
+                    '--accent': rgb,
+                    '--issue-accent': accent,
+                  } as React.CSSProperties
+                }
               >
                 <div className="date-card__head">
                   <span>{issue.issueLabel}</span>

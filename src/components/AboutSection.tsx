@@ -9,6 +9,7 @@ const originStats = [
     note: `${siteConfig.dates.fullRangeLabel} • ${siteConfig.hostName} Campus`,
     icon: Sparkles,
     accent: 'var(--magenta)',
+    rgb: '255, 0, 85',
   },
   {
     code: 'NODE 02',
@@ -17,6 +18,7 @@ const originStats = [
     note: 'Tech, Gaming, Workshops, Theater & more',
     icon: Layers,
     accent: 'var(--cyan)',
+    rgb: '0, 240, 255',
   },
   {
     code: 'NODE 03',
@@ -25,14 +27,16 @@ const originStats = [
     note: 'Reusable event catalogue ready for updates',
     icon: Trophy,
     accent: 'var(--yellow)',
+    rgb: '252, 238, 10',
   },
   {
     code: 'NODE 04',
     label: 'Hosted By',
-    value: siteConfig.hostName,
-    note: 'Faculty & student organizing committees',
+    value: 'JNTUHUCEM',
+    note: 'HOSTED BY JNTUHUCEM.',
     icon: Users,
     accent: 'var(--cyan)',
+    rgb: '0, 240, 255',
   },
 ];
 
@@ -41,7 +45,10 @@ export function AboutSection() {
     <section id="about" className="cyber-section cyber-section--alt">
       <div className="container">
         <div className="about-grid">
-          <div className="cyber-card about-story">
+          <div
+            className="glow-card about-story"
+            style={{ '--accent': '0, 240, 255' } as React.CSSProperties}
+          >
             <span className="section-eyebrow section-eyebrow--magenta">
               // Origin Story // About
             </span>
@@ -69,8 +76,13 @@ export function AboutSection() {
               return (
                 <div
                   key={stat.code}
-                  className="cyber-card stat-card"
-                  style={{ '--stat-accent': stat.accent } as React.CSSProperties}
+                  className="glow-card stat-card"
+                  style={
+                    {
+                      '--accent': stat.rgb,
+                      '--stat-accent': stat.accent,
+                    } as React.CSSProperties
+                  }
                 >
                   <div className="stat-card__top">
                     <span>{stat.code}</span>
