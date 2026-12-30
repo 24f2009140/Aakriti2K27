@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05050a" />
+  <title>FEST 2K27 // JNTUH College of Engineering Manthani</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & RESET (Zero External Dependencies)
+    ============================================================ */
+    :root {
+      --bg: #05050a;
+      --bg-panel: #080914;
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.22);
+      --magenta: #ff0055;
+      --magenta-dim: rgba(255, 0, 85, 0.25);
+      --yellow: #fcee0a;
+      --yellow-dim: rgba(252, 238, 10, 0.22);
+      --white: #f4f7ff;
+      --muted: #8a94b8;
+      --danger: #ff0055;
+      --font-display: "Arial Black", "Segoe UI Black", Impact, "Helvetica Neue", Arial, sans-serif;
+      --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Mono", "Consolas", "Liberation Mono", "Courier New", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--white);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.lock-scroll {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--yellow);
+      outline-offset: 3px;
+    }
+
+    /* ============================================================
+       CRT SCANLINES, VIGNETTE & GLOBAL NOISE OVERLAY
+    ============================================================ */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 52%, rgba(2, 2, 6, 0.72) 100%);
+      opacity: 0.75;
+    }
+
+    .crt-sweep {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 14vh;
+      z-index: 91;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 240, 255, 0.045) 50%,
+        transparent 100%
+      );
+      animation: crtSweep 6.5s linear infinite;
+    }
+
+    @keyframes crtSweep {
+      0% { transform: translateY(-20vh); }
+      100% { transform: translateY(115vh); }
+    }
+
+    /* ============================================================
+       RGB CHROMATIC ABERRATION & GLITCH UTILITIES
+    ============================================================ */
+    .glitch {
+      position: relative;
+      display: inline-block;
+      text-shadow:
+        -2px 0 rgba(255, 0, 85, 0.85),
+        2px 0 rgba(0, 240, 255, 0.85);
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .glitch::before {
+      color: var(--cyan);
+      left: 2px;
+      text-shadow: -2px 0 var(--magenta);
+      clip-path: inset(0 0 65% 0);
+      animation: glitchSliceA 2.8s infinite linear alternate-reverse;
+    }
+
+    .glitch::after {
+      color: var(--magenta);
+      left: -2px;
+      text-shadow: 2px 0 var(--cyan);
+      clip-path: inset(60% 0 0 0);
+      animation: glitchSliceB 2.2s infinite linear alternate-reverse;
+    }
+
+    @keyframes glitchSliceA {
+      0%, 72%, 100% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0, 0);
+      }
+      74% {
+        clip-path: inset(10% 0 62% 0);
+        transform: translate(-5px, -1px);
+      }
+      77% {
+        clip-path: inset(48% 0 32% 0);
+        transform: translate(4px, 1px);
+      }
+      80% {
+        clip-path: inset(76% 0 8% 0);
+        transform: translate(-3px, 0);
+      }
+      83% {
+        clip-path: inset(22% 0 58% 0);
+        transform: translate(6px, -2px);
+      }
+      86% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0, 0);
+      }
+    }
+
+    @keyframes glitchSliceB {
+      0%, 64%, 100% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0, 0);
+      }
+      66% {
+        clip-path: inset(62% 0 14% 0);
+        transform: translate(5px, 1px);
+      }
+      69% {
+        clip-path: inset(18% 0 60% 0);
+        transform: translate(-4px, -1px);
+      }
+      72% {
+        clip-path: inset(40% 0 40% 0);
+        transform: translate(3px, 2px);
+      }
+      75% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0, 0);
+      }
+    }
+
+    /* Stronger hero title glitch */
+    .hero-title.glitch {
+      text-shadow:
+        -4px 0 rgba(255, 0, 85, 0.9),
+        4px 0 rgba(0, 240, 255, 0.9),
+        0 0 28px rgba(0, 240, 255, 0.35),
+        0 0 60px rgba(255, 0, 85, 0.22);
+    }
+
+    /* ============================================================
+       MAIN HERO SECTION
+    ============================================================ */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(ellipse at 20% 15%, rgba(0, 240, 255, 0.14), transparent 46%),
+        radial-gradient(ellipse at 82% 85%, rgba(255, 0, 85, 0.14), transparent 46%),
+        radial-gradient(ellipse at 50% 50%, rgba(252, 238, 10, 0.04), transparent 55%),
+        var(--bg);
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    /* HUD Corner Brackets */
+    .hud-corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--cyan);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .hud-corner.tl { top: 18px; left: 18px; border-right: none; border-bottom: none; }
+    .hud-corner.tr { top: 18px; right: 18px; border-left: none; border-bottom: none; border-color: var(--magenta); }
+    .hud-corner.bl { bottom: 18px; left: 18px; border-right: none; border-top: none; border-color: var(--magenta); }
+    .hud-corner.br { bottom: 18px; right: 18px; border-left: none; border-top: none; }
+
+    /* Top Bar */
+    .hero-topbar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 0.5rem;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      padding: 0.45rem 0.85rem;
+      background: rgba(5, 8, 18, 0.72);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 10px var(--yellow);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* Small Replay Intro Button (Top-Right) */
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      padding: 0.5rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--white);
+      background: rgba(255, 0, 85, 0.14);
+      border: 1px solid rgba(255, 0, 85, 0.65);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .replay-btn:hover {
+      background: var(--magenta);
+      color: #05050a;
+      border-color: var(--magenta);
+      box-shadow: 0 0 18px rgba(255, 0, 85, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .replay-btn svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.35s ease;
+    }
+
+    .replay-btn:hover svg {
+      transform: rotate(-180deg);
+    }
+
+    /* Center Hero Content */
+    .hero-main {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem);
+      gap: clamp(1rem, 2.5vh, 1.85rem);
+    }
+
+    .hero-reveal {
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero.hero-active .hero-reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .hero.hero-active .delay-1 { transition-delay: 0.08s; }
+    .hero.hero-active .delay-2 { transition-delay: 0.16s; }
+    .hero.hero-active .delay-3 { transition-delay: 0.24s; }
+    .hero.hero-active .delay-4 { transition-delay: 0.32s; }
+    .hero.hero-active .delay-5 { transition-delay: 0.40s; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: clamp(0.68rem, 1.5vw, 0.85rem);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      padding: 0.38rem 1rem;
+      background: rgba(252, 238, 10, 0.08);
+      border: 1px solid rgba(252, 238, 10, 0.4);
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: "//";
+      color: var(--magenta);
+      opacity: 0.9;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.4rem, 13.5vw, 9.6rem);
+      line-height: 0.92;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--white);
+      user-select: none;
+    }
+
+    .hero-title-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-title-wrap::after {
+      content: "";
+      display: block;
+      width: 72%;
+      height: 4px;
+      margin: 0.55rem auto 0;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--yellow), var(--magenta), transparent);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+    }
+
+    .college-subtitle {
+      max-width: 720px;
+      font-family: var(--font-mono);
+      font-size: clamp(0.86rem, 2.2vw, 1.24rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.38);
+      line-height: 1.5;
+    }
+
+    .hero-tagline {
+      max-width: 600px;
+      font-size: clamp(0.9rem, 1.6vw, 1.06rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Live Event Countdown */
+    .countdown-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      margin-top: 0.25rem;
+      width: 100%;
+    }
+
+    .countdown-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .countdown-label span {
+      color: var(--yellow);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(68px, 118px));
+      gap: clamp(0.5rem, 2vw, 1rem);
+      justify-content: center;
+    }
+
+    .cd-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.75rem, 2vw, 1.15rem) 0.5rem;
+      background: rgba(8, 11, 24, 0.8);
+      border: 1px solid rgba(0, 240, 255, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      box-shadow: inset 0 0 22px rgba(0, 240, 255, 0.06);
+    }
+
+    .cd-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 12px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    }
+
+    .cd-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.65rem, 4.5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--white);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+
+    .cd-value.tick {
+      transform: scale(1.09);
+      color: var(--yellow);
+    }
+
+    .cd-unit {
+      margin-top: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: clamp(0.6rem, 1.3vw, 0.72rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    /* Primary CTA */
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.35rem;
+    }
+
+    .cta-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 1rem 2.6rem;
+      font-family: var(--font-display);
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #05050a;
+      background: linear-gradient(110deg, var(--cyan) 0%, #5cf7ff 55%, var(--yellow) 100%);
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.45), 0 0 60px rgba(255, 0, 85, 0.18);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .cta-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 38px rgba(0, 240, 255, 0.78), 0 0 65px rgba(252, 238, 10, 0.38);
+      filter: brightness(1.08);
+    }
+
+    .cta-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .cta-primary::before {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      border: 1px solid rgba(5, 5, 10, 0.28);
+      pointer-events: none;
+    }
+
+    /* Footer Telemetry */
+    .hero-footer {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem clamp(1.25rem, 4vw, 3rem) 1.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hero-footer strong {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .hero-footer .sep {
+      color: var(--magenta);
+      margin: 0 0.5rem;
+    }
+
+    /* ============================================================
+       INTRO PRELOADER: CRASH SCREEN + REBOOT + SHATTER
+    ============================================================ */
+    .intro-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: block;
+      overflow: hidden;
+      pointer-events: auto;
+    }
+
+    .intro-layer.is-hidden {
+      display: none;
+      pointer-events: none;
+    }
+
+    /* Phase 1: Fake System Crash Screen */
+    .crash-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1rem, 3vw, 2.25rem);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 0, 85, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(0, 240, 255, 0.11), transparent 48%),
+        var(--bg);
+      transition: opacity 0.18s ease;
+    }
+
+    .intro-layer.crash-shake .crash-screen {
+      animation: crashShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes crashShake {
+      0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+      15% { transform: translate(-8px, 4px); filter: hue-rotate(25deg); }
+      30% { transform: translate(7px, -5px); }
+      45% { transform: translate(-6px, -3px); filter: hue-rotate(-20deg); }
+      60% { transform: translate(5px, 4px); }
+      75% { transform: translate(-3px, 2px); }
+      100% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+    }
+
+    .crash-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 0, 85, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 98%);
+      -webkit-mask-image: radial-gradient(circle at center, black 45%, transparent 98%);
+      pointer-events: none;
+    }
+
+    .crash-window {
+      position: relative;
+      z-index: 2;
+      width: min(760px, 100%);
+      background: rgba(8, 7, 18, 0.92);
+      border: 1px solid rgba(255, 0, 85, 0.72);
+      box-shadow:
+        0 0 0 1px rgba(0, 240, 255, 0.2),
+        0 0 42px rgba(255, 0, 85, 0.25),
+        inset 0 0 36px rgba(255, 0, 85, 0.08);
+      clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+      overflow: hidden;
+    }
+
+    .crash-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 1.2rem;
+      background: linear-gradient(90deg, rgba(255, 0, 85, 0.26), rgba(255, 0, 85, 0.06) 65%, rgba(0, 240, 255, 0.14));
+      border-bottom: 1px solid rgba(255, 0, 85, 0.5);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .crash-titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--white);
+      min-width: 0;
+    }
+
+    .crash-titlebar-left span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .crash-code {
+      color: var(--yellow);
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .crash-body {
+      padding: clamp(1.25rem, 3.6vw, 2.25rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    /* Flashing Warning Badge */
+    .warning-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      align-self: flex-start;
+      padding: 0.4rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #05050a;
+      background: var(--yellow);
+      box-shadow: 0 0 18px rgba(252, 238, 10, 0.65);
+      animation: badgeFlash 0.72s steps(2, start) infinite;
+    }
+
+    @keyframes badgeFlash {
+      0%, 100% {
+        background: var(--yellow);
+        color: #05050a;
+        box-shadow: 0 0 18px rgba(252, 238, 10, 0.7);
+      }
+      50% {
+        background: var(--magenta);
+        color: var(--white);
+        box-shadow: 0 0 22px rgba(255, 0, 85, 0.85);
+      }
+    }
+
+    .warning-badge svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .crash-headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4.8vw, 2.75rem);
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .crash-terminal {
+      background: rgba(2, 3, 9, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-left: 3px solid var(--magenta);
+      padding: 1rem 1.15rem;
+      font-family: var(--font-mono);
+      font-size: clamp(0.76rem, 1.8vw, 0.9rem);
+      line-height: 1.65;
+      color: #d6e2ff;
+    }
+
+    .crash-terminal .line {
+      display: flex;
+      gap: 0.6rem;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .tag-err { color: var(--magenta); font-weight: 700; }
+    .tag-del { color: var(--yellow); font-weight: 700; }
+    .tag-sys { color: var(--cyan); font-weight: 700; }
+
+    .strike {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--magenta);
+    }
+
+    .cursor-block {
+      display: inline-block;
+      width: 9px;
+      height: 1em;
+      background: var(--cyan);
+      vertical-align: -2px;
+      margin-left: 4px;
+      animation: blinkCursor 0.85s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Countdown + Force Reboot Footer */
+    .crash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.1rem;
+      padding-top: 0.25rem;
+    }
+
+    .auto-reboot-box {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 210px;
+      flex: 1;
+    }
+
+    .auto-count-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .auto-count-num.pop {
+      animation: countPop 0.32s ease;
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(1.25); color: var(--yellow); border-color: var(--yellow); }
+      100% { transform: scale(1); }
+    }
+
+    .auto-count-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .auto-count-meta strong {
+      color: var(--white);
+    }
+
+    .auto-bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .auto-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--magenta), var(--yellow), var(--cyan));
+      transform-origin: left center;
+      transition: transform 0.95s linear;
+    }
+
+    /* Prominent FORCE REBOOT / BYPASS button */
+    .force-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 0.95rem 1.8rem;
+      font-family: var(--font-display);
+      font-size: clamp(0.84rem, 1.8vw, 1rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #05050a;
+      background: var(--cyan);
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.55);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .force-btn:hover {
+      background: var(--yellow);
+      box-shadow: 0 0 32px rgba(252, 238, 10, 0.72);
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .force-btn:active {
+      transform: scale(0.97);
+    }
+
+    .force-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .crash-hint {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(138, 148, 184, 0.75);
+      text-align: right;
+    }
+
+    /* Phase 2: Rapid Terminal Reboot Log */
+    .reboot-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(1.2rem, 5vw, 4rem);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.12), transparent 60%),
+        #03040a;
+      font-family: var(--font-mono);
+    }
+
+    .intro-layer.is-rebooting .crash-screen {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-layer.is-rebooting .reboot-screen {
+      display: flex;
+    }
+
+    .intro-layer.is-shattering .crash-screen,
+    .intro-layer.is-shattering .reboot-screen {
+      display: none;
+    }
+
+    .reboot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      color: var(--cyan);
+      font-size: clamp(0.75rem, 1.8vw, 0.95rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.35);
+      padding-bottom: 0.65rem;
+    }
+
+    .reboot-log {
+      width: min(860px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      min-height: 290px;
+      font-size: clamp(0.72rem, 1.8vw, 0.92rem);
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    .reboot-line {
+      display: flex;
+      gap: 0.7rem;
+      opacity: 0;
+      transform: translateX(-10px);
+      animation: lineSnap 0.14s ease forwards;
+      word-break: break-word;
+    }
+
+    @keyframes lineSnap {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .reboot-progress-wrap {
+      width: min(860px, 100%);
+      margin: 1.4rem auto 0;
+    }
+
+    .reboot-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 0.45rem;
+    }
+
+    .reboot-progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      overflow: hidden;
+    }
+
+    .reboot-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow), var(--magenta));
+      box-shadow: 0 0 18px var(--cyan);
+      transition: width 0.08s linear;
+    }
+
+    /* Phase 3: Split-Screen Shatter Shards (exact 100% tiling) */
+    .shatter-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: none;
+      pointer-events: none;
+      perspective: 1100px;
+    }
+
+    .intro-layer.is-shattering .shatter-layer {
+      display: block;
+    }
+
+    .shard {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 240, 255, 0.05) 0px,
+          rgba(0, 240, 255, 0.05) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(135deg, #070814 0%, #0d0618 52%, #050a14 100%);
+      will-change: transform, opacity;
+      transition: transform 0.92s cubic-bezier(0.16, 0.84, 0.25, 1), opacity 0.82s ease-in;
+    }
+
+    .shard::after {
+      content: "REBOOT // FEST 2K27";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 8vw, 6rem);
+      letter-spacing: 0.12em;
+      color: rgba(0, 240, 255, 0.14);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Mathematically exact 4-shard partition of [0..100] x [0..100] */
+    .shard-tl {
+      clip-path: polygon(0% 0%, 46% 0%, 42% 44%, 0% 58%);
+      border-top: 2px solid var(--cyan);
+    }
+    .shard-tr {
+      clip-path: polygon(46% 0%, 100% 0%, 100% 40%, 60% 55%, 42% 44%);
+    }
+    .shard-bl {
+      clip-path: polygon(0% 58%, 42% 44%, 60% 55%, 56% 100%, 0% 100%);
+    }
+    .shard-br {
+      clip-path: polygon(60% 55%, 100% 40%, 100% 100%, 56% 100%);
+    }
+
+    /* Shattered outward flight vectors */
+    .intro-layer.shards-fly .shard-tl {
+      transform: translate3d(-62vw, -42vh, 120px) rotate(-14deg) scale(1.04);
+      opacity: 0;
+    }
+    .intro-layer.shards-fly .shard-tr {
+      transform: translate3d(58vw, -46vh, 90px) rotate(13deg) scale(1.03);
+      opacity: 0;
+    }
+    .intro-layer.shards-fly .shard-bl {
+      transform: translate3d(-55vw, 48vh, 100px) rotate(11deg) scale(1.05);
+      opacity: 0;
+    }
+    .intro-layer.shards-fly .shard-br {
+      transform: translate3d(64vw, 44vh, 140px) rotate(-15deg) scale(1.04);
+      opacity: 0;
+    }
+
+    /* Neon fracture SVG matching exact shard seams */
+    .crack-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+    }
+
+    .intro-layer.is-shattering .crack-svg {
+      opacity: 1;
+    }
+
+    .intro-layer.shards-fly .crack-svg {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    /* White Flashbang Layer */
+    .flashbang {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(circle at center, #ffffff 0%, #eafcff 42%, rgba(0, 240, 255, 0.85) 75%, rgba(255, 0, 85, 0.7) 100%);
+    }
+
+    .flashbang.boom {
+      animation: flashBang 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes flashBang {
+      0% { opacity: 0; }
+      14% { opacity: 1; }
+      34% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    /* ============================================================
+       REGISTRATION MODAL (Self-contained interactive CTA)
+    ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(3, 4, 12, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(460px, 100%);
+      background: #080a16;
+      border: 1px solid rgba(0, 240, 255, 0.65);
+      box-shadow: 0 0 42px rgba(0, 240, 255, 0.28), 0 0 80px rgba(255, 0, 85, 0.14);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      padding: 1.75rem;
+      animation: modalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.9rem;
+      right: 1rem;
+      width: 32px;
+      height: 32px;
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--magenta);
+      border-color: var(--magenta);
+    }
+
+    .modal-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .form-field label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      padding: 0.68rem 0.8rem;
+      background: #04050c;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+    }
+
+    .modal-submit {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.9rem;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #05050a;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow));
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .modal-submit:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .ticket-confirm {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.8rem;
+      padding: 0.6rem 0;
+    }
+
+    .ticket-confirm.show {
+      display: flex;
+    }
+
+    .ticket-badge {
+      padding: 0.5rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--yellow);
+      border: 1px dashed var(--yellow);
+      background: rgba(252, 238, 10, 0.08);
+    }
+
+    /* ============================================================
+       RESPONSIVE TWEAKS
+    ============================================================ */
+    @media (max-width: 640px) {
+      .hud-corner {
+        width: 18px;
+        height: 18px;
+      }
+      .hud-corner.tl { top: 10px; left: 10px; }
+      .hud-corner.tr { top: 10px; right: 10px; }
+      .hud-corner.bl { bottom: 10px; left: 10px; }
+      .hud-corner.br { bottom: 10px; right: 10px; }
+
+      .hero-topbar {
+        padding: 1rem 1rem 0.25rem;
+      }
+
+      .brand-pill {
+        font-size: 0.66rem;
+        padding: 0.4rem 0.65rem;
+        letter-spacing: 0.1em;
+      }
+
+      .replay-btn {
+        font-size: 0.64rem;
+        padding: 0.42rem 0.7rem;
+      }
+
+      .countdown-grid {
+        grid-template-columns: repeat(4, minmax(60px, 1fr));
+        gap: 0.45rem;
+        width: min(360px, 100%);
+      }
+
+      .crash-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .force-btn {
+        width: 100%;
+      }
+
+      .crash-hint {
+        text-align: center;
+      }
+
+      .hero-footer {
+        justify-content: center;
+        text-align: center;
+        font-size: 0.64rem;
+      }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .crt-sweep,
+      .warning-badge,
+      .glitch::before,
+      .glitch::after,
+      .status-dot,
+      .cursor-block {
+        animation: none !important;
+      }
+      .flashbang.boom {
+        animation-duration: 0.25s;
+      }
+      .shard {
+        transition-duration: 0.35s;
+      }
+    }
+  </style>
+</head>
+<body class="lock-scroll">
+
+  <!-- GLOBAL CRT SCANLINES & VIGNETTE -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="crt-sweep" aria-hidden="true"></div>
+
+  <!-- WHITE FLASHBANG -->
+  <div class="flashbang" id="flashbang" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       INTRO PRELOADER: CRASH SCREEN -> REBOOT LOG -> SHATTER
+  ============================================================ -->
+  <div class="intro-layer crash-shake" id="intro-layer" role="dialog" aria-modal="true" aria-label="FEST 2K27 System Crash Intro">
+
+    <!-- Phase 1: Fake System Crash -->
+    <section class="crash-screen" id="crash-screen">
+      <div class="crash-grid-bg" aria-hidden="true"></div>
+
+      <div class="crash-window">
+        <div class="crash-titlebar">
+          <div class="crash-titlebar-left">
+            <span class="status-dot" style="background:#ff0055;box-shadow:0 0 8px #ff0055;"></span>
+            <span>JNTUH_UCEM://SYSTEM_MONITOR.EXE</span>
+          </div>
+          <span class="crash-code">ERR_0x2K27</span>
+        </div>
+
+        <div class="crash-body">
+          <div class="warning-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>System Failure // Warning</span>
+          </div>
+
+          <h1 class="crash-headline glitch" data-text="CRITICAL ERROR: SLEEP MODE DETECTED">
+            CRITICAL ERROR: SLEEP MODE DETECTED
+          </h1>
+
+          <div class="crash-terminal" aria-live="polite">
+            <div class="line">
+              <span class="tag-err">[FATAL]</span>
+              <span>Campus energy dropped below threshold on node <strong>MANTHANI-2K27</strong>.</span>
+            </div>
+            <div class="line">
+              <span class="tag-del">[PURGED]</span>
+              <span><span class="strike">assignments.pdf</span> &rarr; temporarily deleted (0 bytes remaining)</span>
+            </div>
+            <div class="line">
+              <span class="tag-del">[PURGED]</span>
+              <span><span class="strike">attendance_75%.sys</span> &rarr; temporarily deleted (suspended for fest)</span>
+            </div>
+            <div class="line">
+              <span class="tag-del">[PURGED]</span>
+              <span><span class="strike">boredom.daemon</span> &rarr; permanently terminated [PID 404]</span>
+            </div>
+            <div class="line">
+              <span class="tag-sys">[READY]</span>
+              <span>Emergency festival kernel standing by. Awaiting override<span class="cursor-block"></span></span>
+            </div>
+          </div>
+
+          <div class="crash-actions">
+            <div class="auto-reboot-box">
+              <div class="auto-count-num" id="crash-countdown">3</div>
+              <div class="auto-count-meta">
+                <span>Auto-reboot in <strong id="crash-countdown-label">3s</strong></span>
+                <div class="auto-bar-track">
+                  <div class="auto-bar-fill" id="auto-bar-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="force-btn" id="force-reboot-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>Force Reboot / Bypass</span>
+            </button>
+          </div>
+
+          <p class="crash-hint">Press Enter / Space or click Force Reboot to initiate override</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 2: Rapid Terminal Reboot Log -->
+    <section class="reboot-screen" id="reboot-screen" aria-live="polite">
+      <div style="width:min(860px,100%);margin:0 auto;">
+        <div class="reboot-header">
+          <span>&gt;&gt; FEST_KERNEL_BOOTLOADER v2.027</span>
+          <span id="reboot-status-badge" style="color:var(--yellow);">OVERRIDING...</span>
+        </div>
+        <div class="reboot-log" id="reboot-log"></div>
+        <div class="reboot-progress-wrap">
+          <div class="reboot-progress-meta">
+            <span>Initializing Fest Grid</span>
+            <span id="reboot-pct">0%</span>
+          </div>
+          <div class="reboot-progress-track">
+            <div class="reboot-progress-fill" id="reboot-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 3: Split-Screen Shatter Reveal -->
+    <div class="shatter-layer" id="shatter-layer" aria-hidden="true">
+      <div class="shard shard-tl"></div>
+      <div class="shard shard-tr"></div>
+      <div class="shard shard-bl"></div>
+      <div class="shard shard-br"></div>
+
+      <!-- Exact glowing neon crack seams matching shard polygons -->
+      <svg class="crack-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <g fill="none" stroke-linecap="round">
+          <line x1="46" y1="0" x2="42" y2="44" stroke="#00f0ff" stroke-width="0.9" />
+          <line x1="0" y1="58" x2="42" y2="44" stroke="#ff0055" stroke-width="0.9" />
+          <line x1="42" y1="44" x2="60" y2="55" stroke="#ffffff" stroke-width="1.2" />
+          <line x1="60" y1="55" x2="100" y2="40" stroke="#00f0ff" stroke-width="0.9" />
+          <line x1="60" y1="55" x2="56" y2="100" stroke="#fcee0a" stroke-width="0.9" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MAIN HERO SECTION
+  ============================================================ -->
+  <main class="hero" id="hero">
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+    <!-- HUD Corners -->
+    <div class="hud-corner tl" aria-hidden="true"></div>
+    <div class="hud-corner tr" aria-hidden="true"></div>
+    <div class="hud-corner bl" aria-hidden="true"></div>
+    <div class="hud-corner br" aria-hidden="true"></div>
+
+    <!-- Top Bar -->
+    <header class="hero-topbar">
+      <div class="brand-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>JNTUH &bull; UCEM // LIVE</span>
+      </div>
+
+      <button type="button" class="replay-btn" id="replay-intro-btn" title="Replay the fake system crash intro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+        </svg>
+        <span>Replay Intro</span>
+      </button>
+    </header>
+
+    <!-- Center Content -->
+    <section class="hero-main">
+      <div class="eyebrow hero-reveal delay-1">System Online &bull; 27&ndash;28 Jan 2027</div>
+
+      <div class="hero-title-wrap hero-reveal delay-2">
+        <h1 class="hero-title glitch" data-text="FEST 2K27">FEST 2K27</h1>
+      </div>
+
+      <p class="college-subtitle hero-reveal delay-3">
+        JNTUH College of Engineering Manthani
+      </p>
+
+      <p class="hero-tagline hero-reveal delay-3">
+        Sleep mode terminated. Two days of high-voltage code, robotics, culture, sound, and pure campus chaos await.
+      </p>
+
+      <!-- Live Countdown Timer -->
+      <div class="countdown-wrap hero-reveal delay-4" aria-label="Countdown to FEST 2K27">
+        <div class="countdown-label">Launch Sequence &bull; <span id="target-date-label">JAN 27, 2027</span></div>
+        <div class="countdown-grid">
+          <div class="cd-card">
+            <span class="cd-value" id="cd-days">00</span>
+            <span class="cd-unit">Days</span>
+          </div>
+          <div class="cd-card">
+            <span class="cd-value" id="cd-hours">00</span>
+            <span class="cd-unit">Hrs</span>
+          </div>
+          <div class="cd-card">
+            <span class="cd-value" id="cd-minutes">00</span>
+            <span class="cd-unit">Min</span>
+          </div>
+          <div class="cd-card">
+            <span class="cd-value" id="cd-seconds">00</span>
+            <span class="cd-unit">Sec</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary CTA -->
+      <div class="cta-row hero-reveal delay-5">
+        <button type="button" class="cta-primary" id="register-btn">
+          <span>Register Now</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom Telemetry Bar -->
+    <footer class="hero-footer">
+      <div><strong>LOC:</strong> Manthani, Telangana<span class="sep">|</span><strong>NODE:</strong> 18.65&deg;N 79.67&deg;E</div>
+      <div><strong>STATUS:</strong> Assignments Deleted<span class="sep">|</span><strong>BUILD:</strong> v2.027</div>
+    </footer>
+  </main>
+
+  <!-- ============================================================
+       REGISTER NOW MODAL (Self-contained)
+  ============================================================ -->
+  <div class="modal-backdrop" id="register-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close registration dialog">&times;</button>
+
+      <div id="register-form-wrap">
+        <div class="modal-kicker">// Quick Pass Terminal</div>
+        <h2 class="modal-title" id="modal-heading">FEST 2K27 Pass</h2>
+
+        <form id="register-form" autocomplete="off">
+          <div class="form-field">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" placeholder="Enter your name" required />
+          </div>
+          <div class="form-field">
+            <label for="reg-email">College Email</label>
+            <input id="reg-email" type="email" placeholder="you@jntuh.ac.in" required />
+          </div>
+          <div class="form-field">
+            <label for="reg-track">Primary Track</label>
+            <select id="reg-track">
+              <option value="Technical & Hackathon">Technical &amp; Hackathon</option>
+              <option value="Robotics & Expo">Robotics &amp; Expo</option>
+              <option value="Cultural & Stage">Cultural &amp; Stage</option>
+              <option value="Esports & Gaming">Esports &amp; Gaming</option>
+              <option value="All-Access Fest Pass">All-Access Fest Pass</option>
+            </select>
+          </div>
+          <button type="submit" class="modal-submit">Confirm Registration</button>
+        </form>
+      </div>
+
+      <div class="ticket-confirm" id="ticket-confirm">
+        <div class="modal-kicker" style="color:var(--cyan);">// Access Granted</div>
+        <h2 class="modal-title" style="margin-bottom:0.2rem;">You're Locked In!</h2>
+        <p style="font-family:var(--font-mono);font-size:0.84rem;color:var(--muted);line-height:1.55;">
+          Demo pass generated for <strong id="confirm-name" style="color:var(--white);"></strong><br />
+          Track: <span id="confirm-track" style="color:var(--cyan);"></span>
+        </p>
+        <div class="ticket-badge" id="confirm-code">FEST27-XXXX</div>
+        <button type="button" class="modal-submit" id="confirm-done-btn" style="margin-top:0.4rem;">Back to Hero</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================
+         DOM REFERENCES
+      ============================================================ */
+      const body = document.body;
+      const introLayer = document.getElementById("intro-layer");
+      const crashCountdownEl = document.getElementById("crash-countdown");
+      const crashCountdownLabelEl = document.getElementById("crash-countdown-label");
+      const autoBarFill = document.getElementById("auto-bar-fill");
+      const forceRebootBtn = document.getElementById("force-reboot-btn");
+      const rebootLogEl = document.getElementById("reboot-log");
+      const rebootPctEl = document.getElementById("reboot-pct");
+      const rebootProgressFill = document.getElementById("reboot-progress-fill");
+      const rebootStatusBadge = document.getElementById("reboot-status-badge");
+      const flashbang = document.getElementById("flashbang");
+      const hero = document.getElementById("hero");
+      const replayBtn = document.getElementById("replay-intro-btn");
+
+      // Countdown elements
+      const cdDays = document.getElementById("cd-days");
+      const cdHours = document.getElementById("cd-hours");
+      const cdMinutes = document.getElementById("cd-minutes");
+      const cdSeconds = document.getElementById("cd-seconds");
+      const targetDateLabel = document.getElementById("target-date-label");
+
+      // Modal elements
+      const registerBtn = document.getElementById("register-btn");
+      const registerModal = document.getElementById("register-modal");
+      const modalCloseBtn = document.getElementById("modal-close-btn");
+      const registerForm = document.getElementById("register-form");
+      const registerFormWrap = document.getElementById("register-form-wrap");
+      const ticketConfirm = document.getElementById("ticket-confirm");
+      const confirmName = document.getElementById("confirm-name");
+      const confirmTrack = document.getElementById("confirm-track");
+      const confirmCode = document.getElementById("confirm-code");
+      const confirmDoneBtn = document.getElementById("confirm-done-btn");
+
+      /* ============================================================
+         INTRO SEQUENCE STATE & TIMERS
+      ============================================================ */
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let activeTimers = [];
+      let countdownInterval = null;
+      let phase = "crash"; // "crash" | "reboot" | "shatter" | "done"
+      let secondsLeft = 3;
+
+      const rebootLines = [
+        { tag: "[  OK  ]", color: "var(--cyan)", text: "Unmounting sleep_mode.service ... done" },
+        { tag: "[PURGED]", color: "var(--magenta)", text: "Wiping cache: assignments / attendance / boredom" },
+        { tag: "[  OK  ]", color: "var(--cyan)", text: "Flashing BIOS: JNTUH-UCEM_MANTHANI_2K27.ROM" },
+        { tag: "[SYNC  ]", color: "var(--yellow)", text: "Overclocking auditorium bass & stage lighting" },
+        { tag: "[  OK  ]", color: "var(--cyan)", text: "Spawning 60fps cyber-grid particle matrix" },
+        { tag: "[BOOST ]", color: "var(--yellow)", text: "Routing high-voltage hype across all departments" },
+        { tag: "[  OK  ]", color: "var(--cyan)", text: "Mounting FEST 2K27 core payload ... 100%" },
+        { tag: "[ LIVE ]", color: "var(--magenta)", text: "BREACHING VIEWPORT :: STAND BY FOR SHATTER" }
+      ];
+
+      function trackTimeout(fn, ms) {
+        const id = window.setTimeout(fn, ms);
+        activeTimers.push(id);
+        return id;
+      }
+
+      function clearSequenceTimers() {
+        while (activeTimers.length) {
+          window.clearTimeout(activeTimers.pop());
+        }
+        if (countdownInterval !== null) {
+          window.clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+      }
+
+      function updateCrashCountdownUI(val) {
+        crashCountdownEl.textContent = String(val);
+        crashCountdownLabelEl.textContent = val + "s";
+        crashCountdownEl.classList.remove("pop");
+        void crashCountdownEl.offsetWidth;
+        crashCountdownEl.classList.add("pop");
+      }
+
+      function startCrashCountdown() {
+        secondsLeft = 3;
+        updateCrashCountdownUI(secondsLeft);
+
+        // Reset depleting bar cleanly to 100%, then animate down smoothly over 3s
+        autoBarFill.style.transition = "none";
+        autoBarFill.style.transform = "scaleX(1)";
+        void autoBarFill.offsetWidth;
+        autoBarFill.style.transition = "transform 3s linear";
+        autoBarFill.style.transform = "scaleX(0)";
+
+        countdownInterval = window.setInterval(function () {
+          secondsLeft -= 1;
+          if (secondsLeft <= 0) {
+            updateCrashCountdownUI(0);
+            window.clearInterval(countdownInterval);
+            countdownInterval = null;
+            triggerRebootSequence();
+          } else {
+            updateCrashCountdownUI(secondsLeft);
+          }
+        }, 1000);
+      }
+
+      function triggerRebootSequence() {
+        if (phase !== "crash") return;
+        phase = "reboot";
+        clearSequenceTimers();
+
+        // Enter rapid terminal reboot log phase
+        introLayer.classList.remove("crash-shake");
+        introLayer.classList.add("is-rebooting");
+        rebootLogEl.innerHTML = "";
+        rebootPctEl.textContent = "0%";
+        rebootProgressFill.style.width = "0%";
+        rebootStatusBadge.textContent = "OVERRIDING...";
+        rebootStatusBadge.style.color = "var(--yellow)";
+
+        const lineStep = prefersReducedMotion ? 70 : 125;
+
+        rebootLines.forEach(function (entry, idx) {
+          trackTimeout(function () {
+            const row = document.createElement("div");
+            row.className = "reboot-line";
+            row.innerHTML =
+              '<span style="color:' + entry.color + ';font-weight:700;flex-shrink:0;">' +
+              entry.tag +
+              "</span><span>" +
+              entry.text +
+              "</span>";
+            rebootLogEl.appendChild(row);
+
+            const pct = Math.min(100, Math.round(((idx + 1) / rebootLines.length) * 100));
+            rebootPctEl.textContent = pct + "%";
+            rebootProgressFill.style.width = pct + "%";
+
+            if (idx === rebootLines.length - 1) {
+              rebootStatusBadge.textContent = "BREACH!";
+              rebootStatusBadge.style.color = "var(--magenta)";
+            }
+          }, idx * lineStep);
+        });
+
+        // White flashbang + split-screen shatter reveal
+        const totalBootMs = rebootLines.length * lineStep + (prefersReducedMotion ? 120 : 180);
+        trackTimeout(function () {
+          phase = "shatter";
+
+          // Trigger flashbang
+          flashbang.classList.remove("boom");
+          void flashbang.offsetWidth;
+          flashbang.classList.add("boom");
+
+          // Swap reboot screen out for exact tiling shatter shards
+          introLayer.classList.remove("is-rebooting");
+          introLayer.classList.add("is-shattering");
+
+          // Briefly show neon cracks before shards explode outward
+          trackTimeout(function () {
+            hero.classList.add("hero-active");
+            introLayer.classList.add("shards-fly");
+          }, prefersReducedMotion ? 40 : 130);
+
+          // Cleanly hide intro overlay & unlock scroll
+          trackTimeout(function () {
+            phase = "done";
+            introLayer.classList.add("is-hidden");
+            introLayer.classList.remove("is-shattering", "shards-fly");
+            flashbang.classList.remove("boom");
+            body.classList.remove("lock-scroll");
+          }, prefersReducedMotion ? 420 : 1080);
+        }, totalBootMs);
+      }
+
+      function replayIntro() {
+        clearSequenceTimers();
+        closeModal();
+
+        phase = "crash";
+        body.classList.add("lock-scroll");
+        window.scrollTo(0, 0);
+
+        // Reset hero reveal state so it animates fresh when shattered again
+        hero.classList.remove("hero-active");
+
+        // Reset flashbang & intro overlay classes
+        flashbang.classList.remove("boom");
+        introLayer.classList.remove("is-hidden", "is-rebooting", "is-shattering", "shards-fly", "crash-shake");
+        void introLayer.offsetWidth;
+        introLayer.classList.add("crash-shake");
+
+        startCrashCountdown();
+      }
+
+      // Event bindings
+      forceRebootBtn.addEventListener("click", triggerRebootSequence);
+      replayBtn.addEventListener("click", replayIntro);
+
+      window.addEventListener("keydown", function (e) {
+        if (phase === "crash" && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          triggerRebootSequence();
+        } else if (e.key === "Escape" && registerModal.classList.contains("open")) {
+          closeModal();
+        }
+      });
+
+      /* ============================================================
+         LIVE EVENT COUNTDOWN TIMER (FEST 2K27)
+      ============================================================ */
+      let targetDate = new Date("2027-01-27T00:00:00+05:30");
+      if (targetDate.getTime() <= Date.now()) {
+        // Fallback so countdown always stays live if viewed after Jan 27, 2027
+        const nextYear = new Date().getFullYear() + 1;
+        targetDate = new Date(nextYear + "-01-27T00:00:00+05:30");
+        targetDateLabel.textContent = "JAN 27, " + nextYear;
+      }
+
+      let lastSec = -1;
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function updateFestCountdown() {
+        const diff = Math.max(0, targetDate.getTime() - Date.now());
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        cdDays.textContent = pad2(days);
+        cdHours.textContent = pad2(hours);
+        cdMinutes.textContent = pad2(minutes);
+        cdSeconds.textContent = pad2(seconds);
+
+        if (seconds !== lastSec) {
+          lastSec = seconds;
+          cdSeconds.classList.remove("tick");
+          void cdSeconds.offsetWidth;
+          cdSeconds.classList.add("tick");
+          window.setTimeout(function () {
+            cdSeconds.classList.remove("tick");
+          }, 180);
+        }
+      }
+
+      updateFestCountdown();
+      window.setInterval(updateFestCountdown, 1000);
+
+      /* ============================================================
+         REGISTRATION MODAL (Self-contained interactive CTA)
+      ============================================================ */
+      function openModal() {
+        registerFormWrap.style.display = "block";
+        ticketConfirm.classList.remove("show");
+        registerModal.classList.add("open");
+        const nameInput = document.getElementById("reg-name");
+        window.setTimeout(function () { nameInput.focus(); }, 60);
+      }
+
+      function closeModal() {
+        registerModal.classList.remove("open");
+      }
+
+      registerBtn.addEventListener("click", openModal);
+      modalCloseBtn.addEventListener("click", closeModal);
+      confirmDoneBtn.addEventListener("click", closeModal);
+      registerModal.addEventListener("click", function (e) {
+        if (e.target === registerModal) closeModal();
+      });
+
+      registerForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const nameVal = document.getElementById("reg-name").value.trim() || "Guest";
+        const trackVal = document.getElementById("reg-track").value;
+        const randomId = Math.floor(1000 + Math.random() * 9000);
+
+        confirmName.textContent = nameVal;
+        confirmTrack.textContent = trackVal;
+        confirmCode.textContent = "FEST27-" + randomId;
+
+        registerFormWrap.style.display = "none";
+        ticketConfirm.classList.add("show");
+        registerForm.reset();
+      });
+
+      /* ============================================================
+         60FPS HTML5 CANVAS PARTICLE GRID (Zero Dependencies)
+      ============================================================ */
+      const canvas = document.getElementById("particle-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let particles = [];
+      let pulses = [];
+      const gridStep = 64;
+      const palette = ["#00f0ff", "#ff0055", "#fcee0a"];
+
+      const pointer = { x: -9999, y: -9999, active: false };
+
+      hero.addEventListener("mousemove", function (e) {
+        const rect = hero.getBoundingClientRect();
+        pointer.x = e.clientX - rect.left;
+        pointer.y = e.clientY - rect.top;
+        pointer.active = true;
+      });
+      hero.addEventListener("mouseleave", function () {
+        pointer.active = false;
+      });
+      hero.addEventListener("touchmove", function (e) {
+        if (e.touches && e.touches.length) {
+          const rect = hero.getBoundingClientRect();
+          pointer.x = e.touches[0].clientX - rect.left;
+          pointer.y = e.touches[0].clientY - rect.top;
+          pointer.active = true;
+        }
+      }, { passive: true });
+      hero.addEventListener("touchend", function () {
+        pointer.active = false;
+      });
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = hero.clientWidth;
+        height = hero.clientHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initParticles();
+      }
+
+      function initParticles() {
+        particles = [];
+        const count = Math.max(28, Math.min(84, Math.floor((width * height) / 16500)));
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: (Math.random() - 0.5) * 0.55,
+            size: Math.random() * 2 + 1.2,
+            color: palette[i % palette.length],
+            alpha: Math.random() * 0.45 + 0.35
+          });
+        }
+      }
+
+      function maybeSpawnPulse() {
+        if (pulses.length > 6 || Math.random() > 0.04) return;
+        const horizontal = Math.random() > 0.4;
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        if (horizontal) {
+          const row = Math.floor(Math.random() * Math.max(1, Math.floor(height / gridStep)));
+          pulses.push({
+            horizontal: true,
+            x: -80,
+            y: row * gridStep,
+            speed: 3.6 + Math.random() * 4.2,
+            len: 70 + Math.random() * 90,
+            color: color
+          });
+        } else {
+          const col = Math.floor(Math.random() * Math.max(1, Math.floor(width / gridStep)));
+          pulses.push({
+            horizontal: false,
+            x: col * gridStep,
+            y: -80,
+            speed: 3.6 + Math.random() * 4.2,
+            len: 70 + Math.random() * 90,
+            color: color
+          });
+        }
+      }
+
+      function drawGrid(scrollOffset) {
+        ctx.save();
+        ctx.lineWidth = 1;
+
+        // Vertical grid lines
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.075)";
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += gridStep) {
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, height);
+        }
+        // Horizontal drifting grid lines
+        for (let y = (scrollOffset % gridStep) - gridStep; y <= height; y += gridStep) {
+          ctx.moveTo(0, y + 0.5);
+          ctx.lineTo(width, y + 0.5);
+        }
+        ctx.stroke();
+
+        // Data pulses streaming along grid lines
+        maybeSpawnPulse();
+        for (let i = pulses.length - 1; i >= 0; i--) {
+          const p = pulses[i];
+          if (p.horizontal) {
+            p.x += p.speed;
+            const grad = ctx.createLinearGradient(p.x - p.len, p.y, p.x, p.y);
+            grad.addColorStop(0, "transparent");
+            grad.addColorStop(1, p.color);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(p.x - p.len, p.y + 0.5);
+            ctx.lineTo(p.x, p.y + 0.5);
+            ctx.stroke();
+            if (p.x - p.len > width) pulses.splice(i, 1);
+          } else {
+            p.y += p.speed;
+            const grad = ctx.createLinearGradient(p.x, p.y - p.len, p.x, p.y);
+            grad.addColorStop(0, "transparent");
+            grad.addColorStop(1, p.color);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(p.x + 0.5, p.y - p.len);
+            ctx.lineTo(p.x + 0.5, p.y);
+            ctx.stroke();
+            if (p.y - p.len > height) pulses.splice(i, 1);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        const linkDist = 130;
+        for (let i = 0; i < particles.length; i++) {
+          const a = particles[i];
+
+          // Smooth pointer repulsion glow
+          if (pointer.active) {
+            const dx = a.x - pointer.x;
+            const dy = a.y - pointer.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 18000 && distSq > 1) {
+              const dist = Math.sqrt(distSq);
+              const force = (135 - dist) / 135;
+              a.x += (dx / dist) * force * 2.2;
+              a.y += (dy / dist) * force * 2.2;
+            }
+          }
+
+          a.x += a.vx;
+          a.y += a.vy;
+
+          if (a.x < -10) a.x = width + 10;
+          if (a.x > width + 10) a.x = -10;
+          if (a.y < -10) a.y = height + 10;
+          if (a.y > height + 10) a.y = -10;
+
+          // Particle node
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.size, 0, Math.PI * 2);
+          ctx.fillStyle = a.color;
+          ctx.globalAlpha = a.alpha;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = a.color;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Nearby connections
+          for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < linkDist) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = a.color;
+              ctx.globalAlpha = (1 - dist / linkDist) * 0.22;
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+          }
+
+          // Pointer link
+          if (pointer.active) {
+            const pdx = a.x - pointer.x;
+            const pdy = a.y - pointer.y;
+            const pdist = Math.sqrt(pdx * pdx + pdy * pdy);
+            if (pdist < 160) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.strokeStyle = "#fcee0a";
+              ctx.globalAlpha = (1 - pdist / 160) * 0.35;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      let frameTick = 0;
+      function animate() {
+        frameTick += prefersReducedMotion ? 0.15 : 0.45;
+        ctx.clearRect(0, 0, width, height);
+        drawGrid(frameTick);
+        drawParticles();
+        window.requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      animate();
+
+      // Kick off the fake system crash countdown on page load
+      startCrashCountdown();
+    })();
+  </script>
+</body>
+</html>

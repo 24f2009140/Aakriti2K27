@@ -3,181 +3,82 @@ import { siteConfig } from '../config/siteConfig';
 
 const originStats = [
   {
-    code: 'PANEL A',
+    code: 'NODE 01',
     label: 'Festival Format',
     value: '2 Days',
-    note: '27–28 JAN 2027 • JNTUH Campus',
+    note: `${siteConfig.dates.fullRangeLabel} • ${siteConfig.hostName} Campus`,
     icon: Sparkles,
-    accent: 'var(--accent-red)',
+    accent: 'var(--magenta)',
   },
   {
-    code: 'PANEL B',
+    code: 'NODE 02',
     label: 'Event Chapters',
     value: '06 Arcs',
-    note: 'Tech, Cultural, Gaming, Workshops & more',
+    note: 'Tech, Gaming, Workshops, Theater & more',
     icon: Layers,
-    accent: 'var(--accent-blue)',
+    accent: 'var(--cyan)',
   },
   {
-    code: 'PANEL C',
+    code: 'NODE 03',
     label: 'Competitions',
     value: 'Sample Set',
     note: 'Reusable event catalogue ready for updates',
     icon: Trophy,
-    accent: 'var(--accent-yellow)',
+    accent: 'var(--yellow)',
   },
   {
-    code: 'PANEL D',
+    code: 'NODE 04',
     label: 'Hosted By',
     value: siteConfig.hostName,
     note: 'Faculty & student organizing committees',
     icon: Users,
-    accent: 'var(--accent-red)',
+    accent: 'var(--cyan)',
   },
 ];
 
 export function AboutSection() {
   return (
-    <section
-      id="about"
-      className="section-block comic-stripe-bg"
-      style={{ background: 'var(--ink-charcoal)' }}
-    >
+    <section id="about" className="cyber-section cyber-section--alt">
       <div className="container">
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
-            gap: '2rem',
-            alignItems: 'start',
-          }}
-        >
-          {/* Editorial Origin Spread */}
-          <div className="comic-panel-paper halftone-paper" style={{ padding: '2rem 1.75rem' }}>
-            <span className="caption-tag caption-tag--red">ORIGIN STORY // ABOUT</span>
+        <div className="about-grid">
+          <div className="cyber-card about-story">
+            <span className="section-eyebrow section-eyebrow--magenta">
+              // Origin Story // About
+            </span>
 
-            <h2
-              style={{
-                margin: '1rem 0 0.75rem',
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(2.1rem, 4.5vw, 3.35rem)',
-                lineHeight: 0.95,
-                textTransform: 'uppercase',
-                color: 'var(--ink-black)',
-              }}
-            >
-              Not Just an Event.{' '}
-              <span style={{ color: 'var(--accent-red)' }}>A New Issue.</span>
+            <h2>
+              Not Just an Event. <span>A New Issue.</span>
             </h2>
 
-            <p
-              style={{
-                margin: '0 0 1rem',
-                fontSize: '1.02rem',
-                lineHeight: 1.65,
-                color: '#23232c',
-              }}
-            >
+            <p>
               <strong>{siteConfig.fullTitle}</strong> reimagines the annual college festival of{' '}
-              <strong>{siteConfig.hostFullName}</strong> as a bold, living graphic novel — where
-              engineering brilliance, stage energy, gaming duels, and campus camaraderie collide
-              across two unforgettable days.
+              <strong>{siteConfig.hostFullName}</strong> — where engineering brilliance, stage
+              energy, gaming duels, and campus camaraderie collide across two unforgettable days.
             </p>
 
-            <p
-              style={{
-                margin: 0,
-                fontSize: '0.96rem',
-                lineHeight: 1.65,
-                color: '#3a3a46',
-                paddingTop: '0.9rem',
-                borderTop: '2px solid rgba(10,10,12,0.18)',
-              }}
-            >
+            <p>
               Every section of this digital issue is structured cleanly so official fest
               photographs, finalized schedules, event rules, and coordinator details can be updated
               effortlessly without altering the layout.
             </p>
           </div>
 
-          {/* 2x2 Comic Stat Panels */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-              gap: '1rem',
-            }}
-          >
+          <div className="stats-grid">
             {originStats.map((stat) => {
               const Icon = stat.icon;
               return (
                 <div
                   key={stat.code}
-                  className="comic-panel"
-                  style={{
-                    padding: '1.35rem',
-                    borderTop: `6px solid ${stat.accent}`,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.5rem',
-                  }}
+                  className="cyber-card stat-card"
+                  style={{ '--stat-accent': stat.accent } as React.CSSProperties}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.5rem',
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        letterSpacing: '0.14em',
-                        color: 'var(--accent-yellow)',
-                      }}
-                    >
-                      {stat.code}
-                    </span>
-                    <Icon size={18} color="#f4efe3" aria-hidden="true" />
+                  <div className="stat-card__top">
+                    <span>{stat.code}</span>
+                    <Icon size={17} color={stat.accent} aria-hidden="true" />
                   </div>
-
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-display)',
-                      fontSize: 'clamp(1.8rem, 3vw, 2.3rem)',
-                      lineHeight: 1,
-                      color: 'var(--paper-cream)',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {stat.value}
-                  </div>
-
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-condensed)',
-                      fontSize: '1rem',
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                      color: 'var(--paper-warm)',
-                    }}
-                  >
-                    {stat.label}
-                  </div>
-
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: '0.84rem',
-                      lineHeight: 1.45,
-                      color: 'var(--paper-muted)',
-                    }}
-                  >
-                    {stat.note}
-                  </p>
+                  <div className="stat-card__value">{stat.value}</div>
+                  <div className="stat-card__label">{stat.label}</div>
+                  <p className="stat-card__note">{stat.note}</p>
                 </div>
               );
             })}

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { ComicIntro } from './components/ComicIntro';
 import { ContactFooter } from './components/ContactFooter';
@@ -9,37 +9,29 @@ import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { siteConfig } from './config/siteConfig';
 
-function shouldShowIntroInitially(): boolean {
-  try {
-    return sessionStorage.getItem(siteConfig.intro.sessionStorageKey) !== '1';
-  } catch {
-    return true;
-  }
-}
-
 export function App() {
-  const [showIntro, setShowIntro] = useState<boolean>(shouldShowIntroInitially);
-  const [introRunId, setIntroRunId] = useState<number>(0);
+  const [showIntro, setShowIntro] = useState<boolean>(true);
 
-  const handleIntroComplete = useCallback(() => {
+  useEffect(() => {
     try {
-      sessionStorage.setItem(siteConfig.intro.sessionStorageKey, '1');
+      sessionStorage.removeItem(siteConfig.intro.sessionStorageKey);
     } catch {
       // ignore storage errors
     }
-    setShowIntro(false);
+    window.scrollTo(0, 0);
   }, []);
 
-  const handleReplayIntro = useCallback(() => {
-    setIntroRunId((id) => id + 1);
-    setShowIntro(true);
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
   }, []);
 
   return (
     <>
-      {showIntro && (
-        <ComicIntro key={introRunId} onComplete={handleIntroComplete} />
-      )}
+      {/* Global CRT Scanlines & Sweep (from first design) */}
+      <div className="crt-overlay" aria-hidden="true" />
+      <div className="crt-sweep" aria-hidden="true" />
+
+      {showIntro && <ComicIntro onComplete={handleIntroComplete} />}
 
       <Navbar />
 
@@ -51,7 +43,7 @@ export function App() {
         <CoordinatorsSection />
       </main>
 
-      <ContactFooter onReplayIntro={handleReplayIntro} />
+      <ContactFooter />
     </>
   );
 }

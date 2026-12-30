@@ -1,187 +1,74 @@
-import { useState } from 'react';
-import { ArrowUpRight, Calendar, MapPin, Ticket, UserCheck, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Calendar, MapPin, Ticket, UserCheck } from 'lucide-react';
 import { assets } from '../config/assets';
+import { siteConfig } from '../config/siteConfig';
 import { eventChapters, type EventChapter } from '../data/events';
 
-const accentBorder: Record<EventChapter['accent'], string> = {
-  red: 'var(--accent-red)',
-  blue: 'var(--accent-blue)',
-  yellow: 'var(--accent-yellow)',
+const accentColor: Record<EventChapter['accent'], string> = {
+  red: 'var(--magenta)',
+  blue: 'var(--cyan)',
+  yellow: 'var(--yellow)',
 };
 
 export function EventsSection() {
   const [selectedChapter, setSelectedChapter] = useState<EventChapter | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
 
+  useEffect(() => {
+    if (!selectedChapter) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedChapter(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedChapter]);
+
   const techChapters = eventChapters.filter((c) => c.section === 'tech');
   const festChapters = eventChapters.filter((c) => c.section === 'fest');
 
-  const renderChapterGrid = (chapters: EventChapter[]) => (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 1fr))',
-        gap: '1.75rem',
-      }}
-    >
+  const renderGrid = (chapters: EventChapter[]) => (
+    <div className="events-grid">
       {chapters.map((chapter) => {
-        const accent = accentBorder[chapter.accent];
+        const accent = accentColor[chapter.accent];
         const src = imgErrors[chapter.id] ? assets.fallbacks.landscape : chapter.image;
 
         return (
           <article
             key={chapter.id}
-            className="comic-panel"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-              borderBottom: `6px solid ${accent}`,
-            }}
+            className="cyber-card event-card"
+            style={{ '--ev-accent': accent } as React.CSSProperties}
           >
-            {/* Chapter Artwork Panel */}
-            <div
-              style={{
-                position: 'relative',
-                aspectRatio: '16 / 10',
-                width: '100%',
-                overflow: 'hidden',
-                borderBottom: '3px solid var(--ink-void)',
-                background: 'var(--ink-black)',
-              }}
-            >
+            <div className="event-card__media">
               <img
                 src={src}
                 alt={chapter.imageAlt}
                 loading="lazy"
-                className="comic-photo"
                 onError={() =>
                   setImgErrors((prev) => ({ ...prev, [chapter.id]: true }))
                 }
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                }}
               />
-              <div className="comic-photo-overlay" />
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background:
-                    'linear-gradient(180deg, rgba(10,10,12,0.12) 0%, rgba(10,10,12,0.78) 100%)',
-                }}
-              />
-
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '0.85rem',
-                  left: '0.85rem',
-                  padding: '0.3rem 0.65rem',
-                  background: accent,
-                  color: chapter.accent === 'yellow' ? 'var(--ink-black)' : 'var(--paper-cream)',
-                  border: '2px solid var(--ink-void)',
-                  boxShadow: '2px 2px 0 var(--ink-void)',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                }}
-              >
-                {chapter.chapterCode}
-              </span>
-
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '0.8rem',
-                  left: '1rem',
-                  right: '1rem',
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.72rem',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: 'var(--accent-yellow)',
-                    fontWeight: 700,
-                  }}
-                >
-                  {chapter.tagline}
-                </div>
-                <h4
-                  style={{
-                    margin: '0.15rem 0 0',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '1.95rem',
-                    lineHeight: 0.98,
-                    textTransform: 'uppercase',
-                    color: 'var(--paper-cream)',
-                    textShadow: '3px 3px 0 var(--ink-void)',
-                  }}
-                >
-                  {chapter.title}
-                </h4>
+              <div className="event-card__scrim" />
+              <span className="event-card__code">{chapter.chapterCode}</span>
+              <div className="event-card__overlay">
+                <div className="event-card__tagline">{chapter.tagline}</div>
+                <h4 className="event-card__title">{chapter.title}</h4>
               </div>
             </div>
 
-            {/* Chapter Content */}
-            <div
-              style={{
-                padding: '1.25rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1rem',
-                flex: 1,
-                justifyContent: 'space-between',
-              }}
-            >
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: '0.92rem',
-                  lineHeight: 1.55,
-                  color: 'var(--paper-dim)',
-                }}
-              >
-                {chapter.summary}
-              </p>
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.75rem',
-                  paddingTop: '0.75rem',
-                  borderTop: '2px solid rgba(244,239,227,0.12)',
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.72rem',
-                    color: 'var(--paper-muted)',
-                  }}
-                >
-                  {chapter.events.length} Sample Events
+            <div className="event-card__body">
+              <p className="event-card__summary">{chapter.summary}</p>
+              <div className="event-card__foot">
+                <span className="event-card__count">
+                  {chapter.events.length}{' '}
+                  {chapter.events.length === 1 ? 'Event' : 'Events'}
                 </span>
-
                 <button
                   type="button"
+                  className="event-open-btn"
                   onClick={() => setSelectedChapter(chapter)}
-                  className="comic-btn comic-btn--paper"
-                  style={{
-                    padding: '0.5rem 0.95rem',
-                    fontSize: '0.95rem',
-                  }}
                 >
                   <span>Open Chapter</span>
-                  <ArrowUpRight size={16} aria-hidden="true" />
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -192,250 +79,113 @@ export function EventsSection() {
   );
 
   return (
-    <section
-      id="events"
-      className="section-block comic-stripe-bg"
-      style={{ background: 'var(--ink-charcoal)' }}
-    >
+    <section id="events" className="cyber-section cyber-section--alt">
       <div className="container">
-        <div className="section-header">
-          <div>
-            <span className="caption-tag caption-tag--red">STORY ARCS // AAKRITI 2K27</span>
-          </div>
-          <h2 className="section-title">Events — Comic Chapters</h2>
-          <p className="section-subtitle">
+        <div className="section-head">
+          <span className="section-eyebrow section-eyebrow--magenta">
+            // Story Arcs // {siteConfig.fullTitle}
+          </span>
+          <h2 className="section-heading">Events Lineup</h2>
+          <p className="section-lead">
             Organized into two flagship tracks: <strong>Tech Events</strong> and{' '}
-            <strong>Fest Events</strong>. Select any chapter to preview its sample lineup.
+            <strong>Fest Events</strong>. Select any chapter to preview its sample lineup from{' '}
+            <code>src/data/events.ts</code>.
           </p>
         </div>
 
-        {/* Section 1: Tech Events */}
-        <div style={{ marginBottom: '3.75rem' }}>
+        <div style={{ marginBottom: '3.25rem' }}>
           <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.75rem',
-              marginBottom: '1.35rem',
-              paddingBottom: '0.7rem',
-              borderBottom: '3px solid var(--accent-blue)',
-            }}
+            className="track-header"
+            style={{ '--track-accent': 'var(--cyan)' } as React.CSSProperties}
           >
-            <h3
-              style={{
-                margin: 0,
-                fontFamily: 'var(--font-condensed)',
-                fontSize: 'clamp(1.65rem, 3.2vw, 2.2rem)',
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: 'var(--paper-cream)',
-              }}
-            >
-              01 // Tech Events
-            </h3>
-            <span className="caption-tag caption-tag--blue">
+            <h3>01 // Tech Events</h3>
+            <span className="section-eyebrow section-eyebrow--cyan">
               {techChapters.length} Chapters
             </span>
           </div>
-          {renderChapterGrid(techChapters)}
+          {renderGrid(techChapters)}
         </div>
 
-        {/* Section 2: Fest Events */}
         <div>
           <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.75rem',
-              marginBottom: '1.35rem',
-              paddingBottom: '0.7rem',
-              borderBottom: '3px solid var(--accent-red)',
-            }}
+            className="track-header"
+            style={{ '--track-accent': 'var(--magenta)' } as React.CSSProperties}
           >
-            <h3
-              style={{
-                margin: 0,
-                fontFamily: 'var(--font-condensed)',
-                fontSize: 'clamp(1.65rem, 3.2vw, 2.2rem)',
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: 'var(--paper-cream)',
-              }}
-            >
-              02 // Fest Events
-            </h3>
-            <span className="caption-tag caption-tag--red">
+            <h3>02 // Fest Events</h3>
+            <span className="section-eyebrow section-eyebrow--magenta">
               {festChapters.length} Chapters
             </span>
           </div>
-          {renderChapterGrid(festChapters)}
+          {renderGrid(festChapters)}
         </div>
       </div>
 
-      {/* Chapter Detail Modal */}
       {selectedChapter && (
         <div
+          className="modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="chapter-modal-title"
           onClick={() => setSelectedChapter(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1500,
-            background: 'rgba(5, 5, 7, 0.86)',
-            backdropFilter: 'blur(4px)',
-            padding: '1.25rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflowY: 'auto',
-          }}
         >
           <div
-            className="comic-panel"
+            className="modal-card modal-card--wide"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%',
-              maxWidth: '780px',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              background: 'var(--ink-panel)',
-              borderColor: 'var(--paper-cream)',
-              boxShadow: `10px 10px 0 ${accentBorder[selectedChapter.accent]}`,
-            }}
           >
-            {/* Modal Header */}
-            <div
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Close chapter details"
+              onClick={() => setSelectedChapter(null)}
+            >
+              &times;
+            </button>
+
+            <div className="modal-kicker">// {selectedChapter.chapterCode}</div>
+            <h3 className="modal-title" id="chapter-modal-title">
+              {selectedChapter.title}
+            </h3>
+
+            <p
               style={{
-                padding: '1.35rem 1.5rem',
-                background: 'var(--ink-black)',
-                borderBottom: `4px solid ${accentBorder[selectedChapter.accent]}`,
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                gap: '1rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.78rem',
+                color: 'var(--muted)',
+                marginBottom: '1.15rem',
               }}
             >
-              <div>
-                <span className="caption-tag">{selectedChapter.chapterCode}</span>
-                <h3
-                  id="chapter-modal-title"
-                  style={{
-                    margin: '0.6rem 0 0',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: 'clamp(1.9rem, 4vw, 2.6rem)',
-                    lineHeight: 0.98,
-                    textTransform: 'uppercase',
-                    color: 'var(--paper-cream)',
-                  }}
-                >
-                  {selectedChapter.title}
-                </h3>
-              </div>
+              Sample placeholder lineup — update event names, rules, venues, and registration links
+              in <span style={{ color: 'var(--cyan)' }}>src/data/events.ts</span>.
+            </p>
 
-              <button
-                type="button"
-                aria-label="Close chapter details"
-                onClick={() => setSelectedChapter(null)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '42px',
-                  height: '42px',
-                  flexShrink: 0,
-                  cursor: 'pointer',
-                  background: 'var(--accent-red)',
-                  color: 'var(--paper-cream)',
-                  border: '3px solid var(--ink-void)',
-                  boxShadow: '3px 3px 0 var(--ink-void)',
-                }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Event Entries */}
-            <div
-              style={{
-                padding: '1.5rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1.15rem',
-              }}
-            >
-              <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--paper-muted)' }}>
-                Sample placeholder lineup — update actual event names, rules, venues, and
-                registration links in <code>src/data/events.ts</code>.
-              </p>
-
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {selectedChapter.events.map((ev) => (
                 <div
                   key={ev.id}
-                  style={{
-                    background: 'var(--ink-charcoal)',
-                    border: '3px solid var(--ink-void)',
-                    boxShadow: '4px 4px 0 var(--ink-void)',
-                    padding: '1.25rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.7rem',
-                  }}
+                  className="modal-event-item"
+                  style={
+                    { '--ev-accent': accentColor[selectedChapter.accent] } as React.CSSProperties
+                  }
                 >
-                  <h4
-                    style={{
-                      margin: 0,
-                      fontFamily: 'var(--font-condensed)',
-                      fontSize: '1.55rem',
-                      letterSpacing: '0.05em',
-                      textTransform: 'uppercase',
-                      color: 'var(--accent-yellow)',
-                    }}
-                  >
-                    {ev.name}
-                  </h4>
-
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: '0.92rem',
-                      lineHeight: 1.55,
-                      color: 'var(--paper-warm)',
-                    }}
-                  >
+                  <h4>{ev.name}</h4>
+                  <p style={{ fontSize: '0.9rem', lineHeight: 1.55, color: 'var(--warm)' }}>
                     {ev.description}
                   </p>
-
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                      gap: '0.55rem',
-                      paddingTop: '0.6rem',
-                      borderTop: '2px dashed rgba(244,239,227,0.16)',
-                      fontSize: '0.82rem',
-                      color: 'var(--paper-dim)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <Calendar size={14} color="#ffd400" aria-hidden="true" />
+                  <div className="modal-event-meta">
+                    <div>
+                      <Calendar size={13} color="#fcee0a" aria-hidden="true" />
                       <span>{ev.dateTime}</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <MapPin size={14} color="#e62429" aria-hidden="true" />
+                    <div>
+                      <MapPin size={13} color="#ff0055" aria-hidden="true" />
                       <span>{ev.venue}</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <Ticket size={14} color="#0082ff" aria-hidden="true" />
+                    <div>
+                      <Ticket size={13} color="#00f0ff" aria-hidden="true" />
                       <span>{ev.registration}</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <UserCheck size={14} color="#ffd400" aria-hidden="true" />
+                    <div>
+                      <UserCheck size={13} color="#fcee0a" aria-hidden="true" />
                       <span>{ev.coordinators}</span>
                     </div>
                   </div>

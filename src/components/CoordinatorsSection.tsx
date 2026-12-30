@@ -1,15 +1,7 @@
 import { useMemo, useState } from 'react';
-import {
-  Award,
-  Building2,
-  ChevronDown,
-  ChevronUp,
-  Mail,
-  Search,
-  Users,
-  X,
-} from 'lucide-react';
+import { Award, Building2, ChevronDown, ChevronUp, Mail, Search, Users, X } from 'lucide-react';
 import { assets } from '../config/assets';
+import { siteConfig } from '../config/siteConfig';
 import {
   coordinators,
   FACULTY_GROUPS,
@@ -17,83 +9,64 @@ import {
   type CoordinatorProfile,
 } from '../data/coordinators';
 
-/**
- * A. FACULTY / PRIMARY COORDINATOR DOSSIER (Side-by-Side Layout)
- * Dedicated component — NOT shared with student cards.
- * Supports any number of faculty profiles directly from data.
- */
 function FacultyCoordinatorDossier({ profile }: { profile: CoordinatorProfile }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
-    <article className="faculty-dossier" aria-label={`Faculty profile: ${profile.name}`}>
-      {/* Left side: Large controlled head-and-chest portrait */}
-      <div className="faculty-portrait-frame">
+    <article
+      className="cyber-card faculty-dossier"
+      aria-label={`Faculty profile: ${profile.name}`}
+    >
+      <div className="faculty-portrait">
         <img
           src={imgFailed ? assets.fallbacks.portrait : profile.image}
           alt={`${profile.name} — ${profile.designation}`}
           loading="lazy"
-          className="comic-photo"
           onError={() => setImgFailed(true)}
         />
-        <div className="comic-photo-overlay" />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(10,10,12,0.02) 50%, rgba(10,10,12,0.92) 100%)',
-          }}
-        />
-
-        <span className="faculty-portrait-code">{profile.dossierCode}</span>
-
-        <div className="faculty-portrait-caption">
-          <div className="faculty-portrait-role">{profile.designation}</div>
-          <div className="faculty-portrait-name">{profile.name}</div>
+        <div className="faculty-portrait__scrim" />
+        <span className="faculty-portrait__code">{profile.dossierCode}</span>
+        <div className="faculty-portrait__cap">
+          <div className="faculty-portrait__role">{profile.designation}</div>
+          <div className="faculty-portrait__name">{profile.name}</div>
         </div>
       </div>
 
-      {/* Right side: Editorial dossier panel */}
-      <div className="faculty-dossier-body halftone-dark">
+      <div className="faculty-body">
         <div>
-          <div className="faculty-dossier-meta">
-            <span className="caption-tag caption-tag--red">{profile.group}</span>
-            <span className="faculty-dossier-id">
-              {profile.dossierCode} // AAKRITI 2K27
+          <div className="faculty-body__meta">
+            <span className="section-eyebrow section-eyebrow--magenta">{profile.group}</span>
+            <span className="faculty-body__id">
+              {profile.dossierCode} // {siteConfig.fullTitle}
             </span>
           </div>
 
-          <h3 className="faculty-dossier-title">{profile.name}</h3>
-          <div className="faculty-dossier-role">{profile.designation}</div>
-
-          <div className="faculty-dossier-rule" aria-hidden="true" />
-
-          <p className="faculty-dossier-desc">{profile.description}</p>
+          <h3 className="faculty-body__name">{profile.name}</h3>
+          <div className="faculty-body__role">{profile.designation}</div>
+          <div className="faculty-body__rule" aria-hidden="true" />
+          <p className="faculty-body__desc">{profile.description}</p>
         </div>
 
-        <div className="faculty-dossier-info-grid">
-          <div className="dossier-field dossier-field--blue">
-            <div className="dossier-field__label">
+        <div className="faculty-fields">
+          <div className="dossier-box">
+            <div className="dossier-box__label">
               <Building2 size={13} aria-hidden="true" />
               <span>Department</span>
             </div>
-            <div className="dossier-field__value">{profile.department}</div>
+            <div className="dossier-box__value">{profile.department}</div>
           </div>
 
-          <div className="dossier-field dossier-field--yellow">
-            <div className="dossier-field__label">
+          <div className="dossier-box dossier-box--yellow">
+            <div className="dossier-box__label">
               <Mail size={13} aria-hidden="true" />
               <span>Contact</span>
             </div>
-            <div className="dossier-field__value dossier-field__value--wrap">
-              {profile.contact}
-            </div>
+            <div className="dossier-box__value">{profile.contact}</div>
           </div>
 
           {profile.additionalInfo && (
-            <div className="dossier-field dossier-field--red dossier-field--full">
-              <Award size={15} color="#e62429" style={{ flexShrink: 0 }} aria-hidden="true" />
+            <div className="dossier-box dossier-box--magenta">
+              <Award size={15} color="#ff0055" style={{ flexShrink: 0 }} aria-hidden="true" />
               <span>{profile.additionalInfo}</span>
             </div>
           )}
@@ -103,43 +76,29 @@ function FacultyCoordinatorDossier({ profile }: { profile: CoordinatorProfile })
   );
 }
 
-/**
- * B. STUDENT COORDINATOR CARD (Portrait-First Vertical Layout)
- * Dedicated component — head-and-chest portrait on top, info panel directly below.
- */
 function StudentCoordinatorCard({ profile }: { profile: CoordinatorProfile }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
-    <article className="student-card" aria-label={`Student coordinator: ${profile.name}`}>
-      {/* Top: Fixed 3:4 head-and-chest portrait */}
+    <article
+      className="cyber-card student-card"
+      aria-label={`Student coordinator: ${profile.name}`}
+    >
       <div className="student-card__portrait">
         <img
           src={imgFailed ? assets.fallbacks.portrait : profile.image}
           alt={`${profile.name} — ${profile.designation}`}
           loading="lazy"
-          className="comic-photo"
           onError={() => setImgFailed(true)}
         />
-        <div className="comic-photo-overlay" />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(10,10,12,0.02) 56%, rgba(10,10,12,0.9) 100%)',
-          }}
-        />
-
+        <div className="student-card__scrim" />
         <span className="student-card__code">{profile.dossierCode}</span>
-
-        <div className="student-card__overlay">
+        <div className="student-card__cap">
           <div className="student-card__role">{profile.designation}</div>
           <div className="student-card__name">{profile.name}</div>
         </div>
       </div>
 
-      {/* Below portrait: Information box */}
       <div className="student-card__body">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
           <div className="student-card__meta">
@@ -147,7 +106,7 @@ function StudentCoordinatorCard({ profile }: { profile: CoordinatorProfile }) {
               {profile.department}
               {profile.yearOrRole ? ` • ${profile.yearOrRole}` : ''}
             </span>
-            <span className="student-card__group-pill">{profile.group}</span>
+            <span className="student-card__pill">{profile.group}</span>
           </div>
           <p className="student-card__desc">{profile.description}</p>
         </div>
@@ -184,7 +143,6 @@ export function CoordinatorsSection() {
     [],
   );
 
-  // Dynamically derive filter tabs from configured groups + any extra group present in data
   const studentFilterOptions = useMemo(() => {
     const presentGroups = Array.from(new Set(allStudents.map((s) => s.group)));
     const ordered = [
@@ -218,38 +176,26 @@ export function CoordinatorsSection() {
     });
   }, [allStudents, activeGroup, searchQuery]);
 
-  const hasActiveFilter = activeGroup !== 'All' || searchQuery.trim().length > 0;
-
   return (
-    <section
-      id="coordinators"
-      className="section-block halftone-dark"
-      style={{ background: 'var(--ink-black)' }}
-    >
+    <section id="coordinators" className="cyber-section">
       <div className="container">
-        <div className="section-header">
-          <div>
-            <span className="caption-tag">THE CREW // EDITORIAL DIRECTORY</span>
-          </div>
-          <h2 className="section-title">Coordinators</h2>
-          <p className="section-subtitle">
-            Scalable, data-driven comic-book directory for AAKRITI 2K27 leadership and student
-            committees. Primary leadership stays immediately visible in side-by-side dossiers;
-            student teams support live category filtering and instant search.
+        <div className="section-head">
+          <span className="section-eyebrow">// The Crew // Directory</span>
+          <h2 className="section-heading">Coordinators</h2>
+          <p className="section-lead">
+            Organizing committees for <strong>{siteConfig.fullTitle}</strong> loaded directly from{' '}
+            <code>src/data/coordinators.ts</code>. Search or filter student teams instantly.
           </p>
         </div>
 
-        {/* ============================================================
-            PART 1: PRIMARY LEADERSHIP — Always Visible Side-by-Side
-        ============================================================ */}
-        <div style={{ marginBottom: '3.25rem' }}>
-          <div className="coord-subsection-header">
-            <h3 className="coord-subsection-title">01 // Primary Leadership</h3>
-            <span className="caption-tag caption-tag--red">
+        {/* 01 // Primary Leadership */}
+        <div style={{ marginBottom: '3rem' }}>
+          <div className="coord-subhead">
+            <h3>01 // Primary Leadership</h3>
+            <span className="section-eyebrow section-eyebrow--magenta">
               {primaryLeadership.length} Dossiers
             </span>
           </div>
-
           <div className="faculty-stack">
             {primaryLeadership.map((leader) => (
               <FacultyCoordinatorDossier key={leader.id} profile={leader} />
@@ -257,28 +203,34 @@ export function CoordinatorsSection() {
           </div>
         </div>
 
-        {/* ============================================================
-            PART 2: ADDITIONAL FACULTY COORDINATORS — Collapsible
-        ============================================================ */}
+        {/* 02 // Faculty Coordinators */}
         {facultyCommittee.length > 0 && (
-          <div style={{ marginBottom: '4rem' }}>
+          <div style={{ marginBottom: '3.5rem' }}>
             <button
               type="button"
-              className="coord-collapse-bar"
+              className="cyber-card collapse-bar"
               aria-expanded={showFacultyCommittee}
               onClick={() => setShowFacultyCommittee((open) => !open)}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <span className="coord-subsection-title" style={{ margin: 0 }}>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 'clamp(0.95rem, 2.2vw, 1.12rem)',
+                    letterSpacing: '0.14em',
+                    textTransform: 'uppercase',
+                    color: 'var(--white)',
+                  }}
+                >
                   02 // Faculty Coordinators
                 </span>
-                <span className="caption-tag caption-tag--blue">
+                <span className="section-eyebrow section-eyebrow--cyan">
                   {facultyCommittee.length} Members
                 </span>
               </div>
-              <span className="coord-collapse-action">
+              <span className="collapse-bar__action">
                 <span>{showFacultyCommittee ? 'Collapse' : 'Expand'}</span>
-                {showFacultyCommittee ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                {showFacultyCommittee ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </span>
             </button>
 
@@ -292,49 +244,46 @@ export function CoordinatorsSection() {
           </div>
         )}
 
-        {/* ============================================================
-            PART 3: STUDENT COORDINATORS — Filterable, Searchable Grid
-        ============================================================ */}
-        <div className="student-directory-section">
-          <div className="coord-subsection-header">
+        {/* 03 // Student Coordinators */}
+        <div>
+          <div className="coord-subhead">
             <div>
-              <h3 className="coord-subsection-title">03 // Student Coordinators</h3>
-              <p className="coord-helper-text">
+              <h3>03 // Student Coordinators</h3>
+              <p className="coord-helper">
                 Showing {filteredStudents.length} of {allStudents.length} student coordinators
               </p>
             </div>
-            <span className="caption-tag caption-tag--blue">
-              <Users size={13} aria-hidden="true" />
+            <span className="section-eyebrow section-eyebrow--cyan">
+              <Users size={12} aria-hidden="true" />
               <span>{studentFilterOptions.length - 1} Teams</span>
             </span>
           </div>
 
-          {/* Search + Category Filter Toolbar */}
-          <div className="coord-toolbar comic-panel">
-            <div className="coord-search-wrap">
-              <Search size={18} className="coord-search-icon" aria-hidden="true" />
+          <div className="cyber-card coord-toolbar">
+            <div className="search-wrap">
+              <Search size={16} className="search-icon" aria-hidden="true" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by name, role, department, or team..."
                 aria-label="Search student coordinators"
-                className="coord-search-input"
+                className="search-input"
               />
               {searchQuery && (
                 <button
                   type="button"
                   aria-label="Clear search"
-                  className="coord-search-clear"
+                  className="search-clear"
                   onClick={() => setSearchQuery('')}
                 >
-                  <X size={16} />
+                  <X size={14} />
                 </button>
               )}
             </div>
 
             <div
-              className="coord-filter-bar"
+              className="filter-bar"
               role="tablist"
               aria-label="Filter student coordinators by committee"
             >
@@ -347,17 +296,16 @@ export function CoordinatorsSection() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveGroup(group)}
-                    className={`coord-filter-chip ${isActive ? 'coord-filter-chip--active' : ''}`}
+                    className={`filter-chip ${isActive ? 'filter-chip--active' : ''}`}
                   >
                     <span>{group}</span>
-                    <span className="coord-filter-count">{groupCounts[group] ?? 0}</span>
+                    <span className="filter-count">{groupCounts[group] ?? 0}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Results Grid or Empty State */}
           {filteredStudents.length > 0 ? (
             <div className="student-grid">
               {filteredStudents.map((student) => (
@@ -365,24 +313,31 @@ export function CoordinatorsSection() {
               ))}
             </div>
           ) : (
-            <div className="coord-empty-state comic-panel">
-              <p style={{ margin: 0, fontSize: '1rem', color: 'var(--paper-warm)' }}>
+            <div
+              className="cyber-card"
+              style={{
+                padding: '2.25rem 1.5rem',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '0.9rem',
+              }}
+            >
+              <p style={{ color: 'var(--warm)', fontSize: '0.95rem' }}>
                 No coordinators matched <strong>&ldquo;{searchQuery}&rdquo;</strong> in{' '}
                 <strong>{activeGroup}</strong>.
               </p>
-              {hasActiveFilter && (
-                <button
-                  type="button"
-                  className="comic-btn comic-btn--yellow"
-                  style={{ padding: '0.55rem 1.1rem', fontSize: '0.95rem' }}
-                  onClick={() => {
-                    setActiveGroup('All');
-                    setSearchQuery('');
-                  }}
-                >
-                  Reset Filters
-                </button>
-              )}
+              <button
+                type="button"
+                className="event-open-btn"
+                onClick={() => {
+                  setActiveGroup('All');
+                  setSearchQuery('');
+                }}
+              >
+                Reset Filters
+              </button>
             </div>
           )}
         </div>

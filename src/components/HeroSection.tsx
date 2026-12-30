@@ -1,330 +1,289 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Calendar } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
+import { eventChapters } from '../data/events';
+import { CyberParticleGrid } from './CyberParticleGrid';
 
 interface CountdownState {
   days: string;
   hours: string;
   minutes: string;
   seconds: string;
-  isLive: boolean;
+  targetLabel: string;
 }
 
-function getCountdown(targetIso: string): CountdownState {
-  const targetMs = new Date(targetIso).getTime();
-  const diff = targetMs - Date.now();
+function getCountdown(): CountdownState {
+  let targetDate = new Date(siteConfig.dates.countdownTargetIso);
+  let targetLabel: string = siteConfig.dates.fullRangeLabel;
 
-  if (Number.isNaN(targetMs) || diff <= 0) {
-    return { days: '00', hours: '00', minutes: '00', seconds: '00', isLive: true };
+  if (Number.isNaN(targetDate.getTime()) || targetDate.getTime() <= Date.now()) {
+    const nextYear = new Date().getFullYear() + 1;
+    targetDate = new Date(`${nextYear}-01-27T00:00:00+05:30`);
+    targetLabel = `27–28 JAN ${nextYear}`;
   }
 
+  const diff = Math.max(0, targetDate.getTime() - Date.now());
   const totalSec = Math.floor(diff / 1000);
-  const days = Math.floor(totalSec / 86400);
-  const hours = Math.floor((totalSec % 86400) / 3600);
-  const minutes = Math.floor((totalSec % 3600) / 60);
-  const seconds = totalSec % 60;
 
   return {
-    days: String(days).padStart(2, '0'),
-    hours: String(hours).padStart(2, '0'),
-    minutes: String(minutes).padStart(2, '0'),
-    seconds: String(seconds).padStart(2, '0'),
-    isLive: false,
+    days: String(Math.floor(totalSec / 86400)).padStart(2, '0'),
+    hours: String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0'),
+    minutes: String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0'),
+    seconds: String(totalSec % 60).padStart(2, '0'),
+    targetLabel,
   };
 }
 
 export function HeroSection() {
-  const [countdown, setCountdown] = useState<CountdownState>(() =>
-    getCountdown(siteConfig.dates.countdownTargetIso),
-  );
+  const [countdown, setCountdown] = useState<CountdownState>(getCountdown);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submittedPass, setSubmittedPass] = useState<{
+    name: string;
+    track: string;
+    code: string;
+  } | null>(null);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [track, setTrack] = useState(eventChapters[0]?.title ?? 'All-Access Fest Pass');
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setCountdown(getCountdown(siteConfig.dates.countdownTargetIso));
+      setCountdown(getCountdown());
     }, 1000);
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen]);
+
+  const openModal = () => {
+    setSubmittedPass(null);
+    setModalOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const randomId = Math.floor(1000 + Math.random() * 9000);
+    setSubmittedPass({
+      name: name.trim() || 'Guest',
+      track,
+      code: `${siteConfig.festName}${siteConfig.festYear.replace('2K', '')}-${randomId}`,
+    });
+    setName('');
+    setEmail('');
+  };
+
   return (
-    <section id="home" className="hero-cover halftone-dark">
-      {/* Diagonal background graphic accent */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '-12%',
-          right: '-8%',
-          width: '48%',
-          height: '130%',
-          background:
-            'linear-gradient(135deg, rgba(230,36,41,0.16) 0%, rgba(0,130,255,0.14) 100%)',
-          transform: 'skewX(-12deg)',
-          borderLeft: '3px solid rgba(244,239,227,0.08)',
-          pointerEvents: 'none',
-        }}
-      />
+    <section id="home" className="hero">
+      <CyberParticleGrid />
 
-      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-        {/* Comic Cover Top Issue Strip */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.75rem',
-            paddingBottom: '1.1rem',
-            marginBottom: '2rem',
-            borderBottom: '3px solid var(--paper-cream)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <img
-              src={assets.logos.jntuh}
-              alt="JNTUH Official Logo"
-              width={52}
-              height={52}
-              style={{
-                width: 52,
-                height: 52,
-                objectFit: 'contain',
-                flexShrink: 0,
-                borderRadius: '50%',
-                background: '#ffffff',
-                padding: '3px',
-                border: '2px solid var(--accent-yellow)',
-                boxShadow: '2px 2px 0 var(--ink-void)',
-              }}
-            />
-            <div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.16em',
-                  color: 'var(--accent-yellow)',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {siteConfig.presentsLabel}
-              </div>
-              <div
-                style={{
-                  fontSize: '0.86rem',
-                  color: 'var(--paper-dim)',
-                }}
-              >
-                {siteConfig.hostFullName}
-              </div>
-            </div>
+      {/* HUD Corner Brackets (from first design) */}
+      <div className="hud-corner tl" aria-hidden="true" />
+      <div className="hud-corner tr" aria-hidden="true" />
+      <div className="hud-corner bl" aria-hidden="true" />
+      <div className="hud-corner br" aria-hidden="true" />
+
+      {/* Center Hero Content (EXACT first-design layout populated with OG data) */}
+      <div className="hero-main">
+        <div className="eyebrow">
+          System Online &bull; {siteConfig.dates.fullRangeLabel}
+        </div>
+
+        <div className="hero-logos">
+          <img
+            src={assets.logos.jntuh}
+            alt="JNTUH Official Emblem"
+            className="hero-logo-jntuh"
+          />
+          <img
+            src={assets.logos.aakriti}
+            alt={`${siteConfig.fullTitle} Official Logo`}
+            className="hero-logo-aakriti"
+          />
+        </div>
+
+        <div className="hero-title-wrap">
+          <h1 className="hero-title glitch" data-text={siteConfig.fullTitle}>
+            {siteConfig.fullTitle}
+          </h1>
+        </div>
+
+        <p className="college-subtitle">{siteConfig.hostFullName}</p>
+
+        <p className="hero-tagline">{siteConfig.taglinePlaceholder}</p>
+
+        {/* Live Countdown Timer */}
+        <div className="countdown-wrap" aria-label={`Countdown to ${siteConfig.fullTitle}`}>
+          <div className="countdown-label">
+            Launch Sequence &bull; <span>{countdown.targetLabel}</span>
           </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <span className="caption-tag caption-tag--red">{siteConfig.editionStamp}</span>
-            <span className="caption-tag">{siteConfig.dates.fullRangeLabel}</span>
+          <div className="countdown-grid">
+            <div className="cd-card">
+              <span className="cd-value">{countdown.days}</span>
+              <span className="cd-unit">Days</span>
+            </div>
+            <div className="cd-card">
+              <span className="cd-value">{countdown.hours}</span>
+              <span className="cd-unit">Hrs</span>
+            </div>
+            <div className="cd-card">
+              <span className="cd-value">{countdown.minutes}</span>
+              <span className="cd-unit">Min</span>
+            </div>
+            <div className="cd-card">
+              <span className="cd-value" key={countdown.seconds}>
+                {countdown.seconds}
+              </span>
+              <span className="cd-unit">Sec</span>
+            </div>
           </div>
         </div>
 
-        {/* Main Comic Cover Split */}
-        <div className="hero-grid">
-          {/* Left: Typography, Countdown, CTAs */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div>
-              <h1 className="hero-title">
-                {siteConfig.festName}{' '}
-                <span className="hero-title__year">{siteConfig.festYear}</span>
-              </h1>
-            </div>
+        {/* CTAs */}
+        <div className="cta-row">
+          <button type="button" className="cta-primary" onClick={openModal}>
+            <span>Register Now</span>
+            <ArrowRight size={18} strokeWidth={2.8} aria-hidden="true" />
+          </button>
+          <a href="#events" className="cta-secondary">
+            <span>Explore Events</span>
+          </a>
+        </div>
+      </div>
 
-            <p
-              style={{
-                margin: 0,
-                maxWidth: '580px',
-                fontSize: 'clamp(1.02rem, 2vw, 1.2rem)',
-                lineHeight: 1.6,
-                color: 'var(--paper-warm)',
-                paddingLeft: '1rem',
-                borderLeft: '4px solid var(--accent-yellow)',
-              }}
+      {/* Bottom Telemetry Bar */}
+      <footer className="hero-footer">
+        <div>
+          <strong>LOC:</strong> Manthani, Telangana
+          <span className="sep">|</span>
+          <strong>NODE:</strong> 18.65&deg;N 79.67&deg;E
+        </div>
+        <div>
+          <strong>STATUS:</strong> Assignments Deleted
+          <span className="sep">|</span>
+          <strong>{siteConfig.editionStamp}</strong>
+        </div>
+      </footer>
+
+      {/* Registration Pass Modal (exact first design, populated with OG event chapters) */}
+      {modalOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reg-modal-title"
+          onClick={() => setModalOpen(false)}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Close registration dialog"
+              onClick={() => setModalOpen(false)}
             >
-              {siteConfig.taglinePlaceholder}
-            </p>
+              &times;
+            </button>
 
-            {/* Countdown Timer */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            {!submittedPass ? (
+              <>
+                <div className="modal-kicker">// Quick Pass Terminal</div>
+                <h2 className="modal-title" id="reg-modal-title">
+                  {siteConfig.fullTitle} Pass
+                </h2>
+
+                <form onSubmit={handleSubmit} autoComplete="off">
+                  <div className="form-field">
+                    <label htmlFor="reg-name">Full Name</label>
+                    <input
+                      id="reg-name"
+                      type="text"
+                      placeholder="Enter your name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="reg-email">College Email</label>
+                    <input
+                      id="reg-email"
+                      type="email"
+                      placeholder="you@jntuh.ac.in"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="reg-track">Primary Track</label>
+                    <select
+                      id="reg-track"
+                      value={track}
+                      onChange={(e) => setTrack(e.target.value)}
+                    >
+                      {eventChapters.map((ch) => (
+                        <option key={ch.id} value={ch.title}>
+                          {ch.title}
+                        </option>
+                      ))}
+                      <option value="All-Access Fest Pass">All-Access Fest Pass</option>
+                    </select>
+                  </div>
+                  <button type="submit" className="modal-submit">
+                    Confirm Registration
+                  </button>
+                </form>
+              </>
+            ) : (
               <div
                 style={{
                   display: 'flex',
+                  flexDirection: 'column',
                   alignItems: 'center',
-                  gap: '0.5rem',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.74rem',
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  color: 'var(--accent-yellow)',
+                  textAlign: 'center',
+                  gap: '0.85rem',
+                  padding: '0.6rem 0',
                 }}
               >
-                <Calendar size={14} aria-hidden="true" />
-                <span>
-                  {countdown.isLive
-                    ? 'FEST LIVE / UPDATE COUNTDOWN TARGET DATE'
-                    : `COUNTDOWN TO ${siteConfig.dates.fullRangeLabel}`}
-                </span>
-              </div>
-
-              <div className="countdown-grid" aria-live="polite" aria-label="Festival Countdown">
-                <div className="countdown-box">
-                  <span className="countdown-box__value">{countdown.days}</span>
-                  <span className="countdown-box__label">Days</span>
+                <div className="modal-kicker" style={{ color: 'var(--cyan)' }}>
+                  // Access Granted
                 </div>
-                <div className="countdown-box">
-                  <span className="countdown-box__value">{countdown.hours}</span>
-                  <span className="countdown-box__label">Hours</span>
-                </div>
-                <div className="countdown-box">
-                  <span className="countdown-box__value">{countdown.minutes}</span>
-                  <span className="countdown-box__label">Mins</span>
-                </div>
-                <div className="countdown-box">
-                  <span className="countdown-box__value">{countdown.seconds}</span>
-                  <span className="countdown-box__label">Secs</span>
-                </div>
-              </div>
-            </div>
-
-            {/* CTAs */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem', paddingTop: '0.4rem' }}>
-              <a href="#events" className="comic-btn comic-btn--red">
-                <span>Explore Events</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </a>
-              <a href="#schedule" className="comic-btn comic-btn--outline">
-                <span>Important Dates</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Right: Layered Comic-Book Cover Artwork Panel */}
-          <div style={{ position: 'relative' }}>
-            {/* Offset back plate */}
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                inset: '14px -10px -14px 14px',
-                background: 'var(--accent-red)',
-                border: '3px solid var(--ink-void)',
-                zIndex: 0,
-              }}
-            />
-
-            <div
-              className="comic-panel"
-              style={{
-                position: 'relative',
-                zIndex: 1,
-                borderWidth: '4px',
-                borderColor: 'var(--paper-cream)',
-                overflow: 'hidden',
-              }}
-            >
-              <div style={{ position: 'relative', aspectRatio: '4 / 3', width: '100%' }}>
-                <img
-                  src={assets.hero.coverBackdrop}
-                  alt={assets.hero.coverAlt}
-                  className="comic-photo"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-                <div className="comic-photo-overlay" />
-                <div
+                <h2 className="modal-title" style={{ marginBottom: 0 }}>
+                  You&apos;re Locked In!
+                </h2>
+                <p
                   style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background:
-                      'linear-gradient(180deg, rgba(10,10,12,0.08) 0%, rgba(10,10,12,0.82) 100%)',
-                  }}
-                />
-
-                {/* Comic Issue Stamp Corner */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '0.9rem',
-                    left: '0.9rem',
-                    background: 'var(--accent-yellow)',
-                    color: 'var(--ink-black)',
-                    border: '3px solid var(--ink-void)',
-                    boxShadow: '3px 3px 0 var(--ink-void)',
-                    padding: '0.35rem 0.65rem',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
+                    fontSize: '0.84rem',
+                    color: 'var(--muted)',
+                    lineHeight: 1.55,
                   }}
                 >
-                  {siteConfig.issueBadge}
-                </div>
-
-                {/* Bottom Cover Caption Box */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    padding: '1rem 1.15rem',
-                    display: 'flex',
-                    alignItems: 'flex-end',
-                    justifyContent: 'space-between',
-                    gap: '1rem',
-                  }}
+                  Demo pass generated for{' '}
+                  <strong style={{ color: 'var(--white)' }}>{submittedPass.name}</strong>
+                  <br />
+                  Track: <span style={{ color: 'var(--cyan)' }}>{submittedPass.track}</span>
+                </p>
+                <div className="ticket-badge">{submittedPass.code}</div>
+                <button
+                  type="button"
+                  className="modal-submit"
+                  onClick={() => setModalOpen(false)}
                 >
-                  <div>
-                    <div
-                      style={{
-                        fontFamily: 'var(--font-display)',
-                        fontSize: 'clamp(1.35rem, 3vw, 1.9rem)',
-                        lineHeight: 1,
-                        color: 'var(--paper-cream)',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      A New Issue Begins
-                    </div>
-                    <div
-                      style={{
-                        marginTop: '0.2rem',
-                        fontSize: '0.84rem',
-                        color: 'var(--paper-warm)',
-                      }}
-                    >
-                      Stage • Tech • Culture • Gaming • Attractions
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      flexShrink: 0,
-                      textAlign: 'right',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.72rem',
-                      color: 'var(--accent-yellow)',
-                      fontWeight: 700,
-                    }}
-                  >
-                    <div>DAYS</div>
-                    <div style={{ fontSize: '1.15rem', lineHeight: 1.1 }}>
-                      {siteConfig.dates.daysDisplay}
-                    </div>
-                  </div>
-                </div>
+                  Back to {siteConfig.festName}
+                </button>
               </div>
-            </div>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
