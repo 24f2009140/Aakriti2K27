@@ -7,6 +7,7 @@ import { DatesSection } from './components/DatesSection';
 import { EventsSection } from './components/EventsSection';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
+import { CursorSpotlight, ScrollProgressBar } from './components/ScrollFX';
 import { hackathonConfig } from './config/hackathonConfig';
 import { siteConfig } from './config/siteConfig';
 import { AuthProvider } from './context/AuthContext';
@@ -17,25 +18,23 @@ function isHackathonRoute(pathname: string): boolean {
   return normalized === hackathonConfig.routePath;
 }
 
-function shouldShowIntroInitially(): boolean {
-  if (typeof window !== 'undefined' && isHackathonRoute(window.location.pathname)) {
-    return false;
-  }
-  try {
-    return sessionStorage.getItem(siteConfig.intro.sessionStorageKey) !== '1';
-  } catch {
-    return true;
-  }
-}
-
 export function App() {
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/',
   );
-  const [showIntro, setShowIntro] = useState<boolean>(shouldShowIntroInitially);
-  const [introRunId, setIntroRunId] = useState<number>(0);
-
   const onHackathonPage = isHackathonRoute(pathname);
+  const [showIntro, setShowIntro] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? !isHackathonRoute(window.location.pathname) : true,
+  );
+
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(siteConfig.intro.sessionStorageKey);
+    } catch {
+      // ignore storage errors
+    }
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -67,33 +66,22 @@ export function App() {
   }, []);
 
   const handleIntroComplete = useCallback(() => {
-    try {
-      sessionStorage.setItem(siteConfig.intro.sessionStorageKey, '1');
-    } catch {
-      // ignore storage errors
-    }
     setShowIntro(false);
-  }, []);
-
-  const handleReplayIntro = useCallback(() => {
-    if (isHackathonRoute(window.location.pathname)) {
-      window.history.pushState({}, '', '/');
-      setPathname('/');
-    }
-    setIntroRunId((id) => id + 1);
-    setShowIntro(true);
   }, []);
 
   return (
     <AuthProvider>
+      {/* Global CRT Scanlines & Sweep (upstream Techno design) */}
+      <div className="crt-overlay" aria-hidden="true" />
+      <div className="crt-sweep" aria-hidden="true" />
+      <CursorSpotlight />
+      <ScrollProgressBar />
+
       {showIntro && !onHackathonPage && (
-        <ComicIntro key={introRunId} onComplete={handleIntroComplete} />
+        <ComicIntro onComplete={handleIntroComplete} />
       )}
 
-      <Navbar
-        currentPath={pathname}
-        onNavigate={navigate}
-      />
+      <Navbar currentPath={pathname} onNavigate={navigate} />
 
       <main>
         {onHackathonPage ? (
@@ -109,7 +97,7 @@ export function App() {
         )}
       </main>
 
-      <ContactFooter onReplayIntro={handleReplayIntro} />
+      <ContactFooter />
     </AuthProvider>
   );
 }

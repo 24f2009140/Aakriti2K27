@@ -1,155 +1,107 @@
-import { RotateCcw } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
 
-interface ContactFooterProps {
-  onReplayIntro: () => void;
-}
-
-export function ContactFooter({ onReplayIntro }: ContactFooterProps) {
+export function ContactFooter() {
   return (
-    <footer
-      id="contact"
-      className="section-block halftone-dark"
-      style={{
-        background: '#08080b',
-        borderTop: '4px solid var(--accent-red)',
-        paddingBottom: '2.5rem',
-      }}
-    >
+    <footer id="contact" className="site-footer">
       <div className="container">
-        {/* Back Cover Strip */}
-        <div
-          className="comic-panel"
-          style={{
-            padding: '2rem 1.5rem',
-            background: 'var(--ink-panel)',
-            borderColor: 'var(--paper-cream)',
-            boxShadow: '8px 8px 0 var(--accent-yellow)',
-            marginBottom: '3rem',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-            gap: '1.75rem',
-            alignItems: 'start',
-          }}
-        >
-          {/* Brand Column */}
+        <div className="cyber-card footer-panel">
+          {/* Brand */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <img
                 src={assets.logos.aakriti}
-                alt="AAKRITI 2K27 Official Logo"
-                style={{
-                  height: '56px',
-                  width: 'auto',
-                  objectFit: 'contain',
-                  display: 'block',
-                  flexShrink: 0,
-                }}
+                alt={`${siteConfig.fullTitle} Official Logo`}
+                className="hero-logo-aakriti"
               />
               <img
                 src={assets.logos.jntuh}
                 alt="JNTUH Official Emblem"
-                style={{
-                  height: 58,
-                  width: 'auto',
-                  objectFit: 'contain',
-                  flexShrink: 0,
-                  display: 'block',
-                  mixBlendMode: 'lighten',
-                }}
+                className="hero-logo-jntuh"
               />
               <span
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: '1.5rem',
+                  fontSize: '1.4rem',
                   letterSpacing: '0.04em',
-                  color: 'var(--paper-cream)',
+                  color: 'var(--white)',
                 }}
               >
                 {siteConfig.festName}{' '}
-                <span style={{ color: 'var(--accent-yellow)' }}>{siteConfig.festYear}</span>
+                <span style={{ color: 'var(--yellow)' }}>{siteConfig.festYear}</span>
               </span>
             </div>
 
-            <p
-              style={{
-                margin: 0,
-                fontSize: '0.9rem',
-                lineHeight: 1.55,
-                color: 'var(--paper-dim)',
-              }}
-            >
+            <p style={{ fontSize: '0.88rem', lineHeight: 1.55, color: 'var(--muted)' }}>
               {siteConfig.fullTitle}. Hosted by {siteConfig.hostFullName}.
             </p>
-
-            <button
-              type="button"
-              onClick={onReplayIntro}
-              className="comic-btn comic-btn--outline"
-              style={{
-                alignSelf: 'flex-start',
-                padding: '0.5rem 0.95rem',
-                fontSize: '0.92rem',
-              }}
-            >
-              <RotateCcw size={15} aria-hidden="true" />
-              <span>Replay Intro</span>
-            </button>
           </div>
 
-          {/* Quick Links Column */}
+          {/* Contact details from OG siteConfig */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            <div className="caption-tag caption-tag--blue" style={{ alignSelf: 'flex-start' }}>
-              QUICK JUMP
-            </div>
-
+            <span className="section-eyebrow section-eyebrow--magenta">// Helpdesk</span>
             <div
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                gap: '0.45rem 1rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.5rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.76rem',
+                color: 'var(--warm)',
+                marginTop: '0.25rem',
               }}
             >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Mail size={14} color="#00f0ff" aria-hidden="true" />
+                <span>{siteConfig.contact.email}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Phone size={14} color="#fcee0a" aria-hidden="true" />
+                <span>{siteConfig.contact.phone}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                <MapPin size={14} color="#ff0055" style={{ marginTop: 2, flexShrink: 0 }} aria-hidden="true" />
+                <span>{siteConfig.contact.venue}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Jump Links */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <span className="section-eyebrow section-eyebrow--cyan">// Quick Jump</span>
+            <div className="footer-links" style={{ marginTop: '0.25rem' }}>
               {siteConfig.navigation.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  style={{
-                    fontFamily: 'var(--font-condensed)',
-                    fontSize: '1.1rem',
-                    letterSpacing: '0.07em',
-                    textTransform: 'uppercase',
-                    textDecoration: 'none',
-                    color: 'var(--paper-cream)',
-                  }}
-                >
-                  → {item.label}
+                <a key={item.href} href={item.href}>
+                  &gt; {item.label}
                 </a>
+              ))}
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '0.5rem',
+                marginTop: '0.35rem',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.68rem',
+                color: 'var(--muted)',
+              }}
+            >
+              {siteConfig.contact.socials.map((s) => (
+                <span key={s.label}>
+                  <strong style={{ color: 'var(--cyan)' }}>{s.label}:</strong> {s.handle}
+                </span>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Bottom Legal Line */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.75rem',
-            paddingTop: '1.25rem',
-            borderTop: '2px solid rgba(244,239,227,0.12)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.72rem',
-            color: 'var(--paper-muted)',
-          }}
-        >
+        <div className="footer-bottom">
           <span>
-            © 2027 {siteConfig.fullTitle} • {siteConfig.hostFullName}. All rights reserved.
+            &copy; 2027 {siteConfig.fullTitle} &bull; {siteConfig.hostFullName}. All rights reserved.
           </span>
-          <span>Placeholder assets &amp; details configured via src/config/assets.ts</span>
+          <span>Data configured via src/config/siteConfig.ts &amp; src/data/</span>
         </div>
       </div>
     </footer>
