@@ -1,13 +1,26 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { assets } from '../config/assets';
+import { hackathonConfig } from '../config/hackathonConfig';
 import { siteConfig } from '../config/siteConfig';
 
-export function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+interface NavbarProps {
+  currentPath: string;
+  onNavigate: (to: string) => void;
+}
 
-  const handleLinkClick = () => {
+export function Navbar({ currentPath, onNavigate }: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const isHackathonActive =
+    (currentPath.replace(/\/+$/, '') || '/') === hackathonConfig.routePath;
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    to: string,
+  ) => {
+    e.preventDefault();
     setMobileOpen(false);
+    onNavigate(to);
   };
 
   return (
@@ -15,7 +28,8 @@ export function Navbar() {
       <div className="container site-nav__inner">
         {/* Top-left AAKRITI 2K27 Logo */}
         <a
-          href="#home"
+          href="/"
+          onClick={(e) => handleNavClick(e, '/')}
           aria-label={`${siteConfig.fullTitle} Home`}
           style={{
             display: 'inline-flex',
@@ -53,10 +67,24 @@ export function Navbar() {
         {/* Desktop top-right comic navigation */}
         <nav aria-label="Primary Navigation" className="site-nav__links">
           {siteConfig.navigation.map((item) => (
-            <a key={item.href} href={item.href} className="nav-link">
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(e) => handleNavClick(e, item.href)}
+              className="nav-link"
+            >
               {item.label}
             </a>
           ))}
+
+          <a
+            href={hackathonConfig.routePath}
+            onClick={(e) => handleNavClick(e, hackathonConfig.routePath)}
+            aria-current={isHackathonActive ? 'page' : undefined}
+            className={`nav-link nav-link--hackathon ${isHackathonActive ? 'nav-link--hackathon-active' : ''}`}
+          >
+            {hackathonConfig.navLabel}
+          </a>
         </nav>
 
         {/* Mobile menu button */}
@@ -95,7 +123,7 @@ export function Navbar() {
             <a
               key={item.href}
               href={item.href}
-              onClick={handleLinkClick}
+              onClick={(e) => handleNavClick(e, item.href)}
               style={{
                 display: 'block',
                 padding: '0.85rem 1rem',
@@ -113,6 +141,27 @@ export function Navbar() {
               {item.label}
             </a>
           ))}
+
+          <a
+            href={hackathonConfig.routePath}
+            onClick={(e) => handleNavClick(e, hackathonConfig.routePath)}
+            aria-current={isHackathonActive ? 'page' : undefined}
+            style={{
+              display: 'block',
+              padding: '0.85rem 1rem',
+              fontFamily: 'var(--font-condensed)',
+              fontSize: '1.35rem',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              textDecoration: 'none',
+              color: 'var(--ink-black)',
+              background: 'var(--accent-yellow)',
+              border: '2px solid var(--ink-void)',
+              boxShadow: '3px 3px 0 var(--accent-red)',
+            }}
+          >
+            {hackathonConfig.navLabel}
+          </a>
         </nav>
       )}
     </header>

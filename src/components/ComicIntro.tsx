@@ -306,16 +306,12 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
             <img
               src={assets.logos.jntuh}
               alt="JNTUH Official Emblem"
-              width={58}
-              height={58}
               style={{
-                width: 58,
-                height: 58,
+                height: 68,
+                width: 'auto',
                 objectFit: 'contain',
-                borderRadius: '50%',
-                background: '#ffffff',
-                padding: '3px',
-                border: '2px solid var(--accent-yellow)',
+                display: 'block',
+                mixBlendMode: 'lighten',
               }}
             />
             <span className="caption-tag caption-tag--red">{siteConfig.presentsLabel}</span>

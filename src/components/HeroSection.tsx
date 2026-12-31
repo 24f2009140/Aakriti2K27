@@ -83,18 +83,13 @@ export function HeroSection() {
             <img
               src={assets.logos.jntuh}
               alt="JNTUH Official Logo"
-              width={52}
-              height={52}
               style={{
-                width: 52,
-                height: 52,
+                height: 62,
+                width: 'auto',
                 objectFit: 'contain',
                 flexShrink: 0,
-                borderRadius: '50%',
-                background: '#ffffff',
-                padding: '3px',
-                border: '2px solid var(--accent-yellow)',
-                boxShadow: '2px 2px 0 var(--ink-void)',
+                display: 'block',
+                mixBlendMode: 'lighten',
               }}
             />
             <div>

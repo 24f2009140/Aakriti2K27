@@ -50,17 +50,13 @@ export function ContactFooter({ onReplayIntro }: ContactFooterProps) {
               <img
                 src={assets.logos.jntuh}
                 alt="JNTUH Official Emblem"
-                width={48}
-                height={48}
                 style={{
-                  width: 48,
-                  height: 48,
+                  height: 58,
+                  width: 'auto',
                   objectFit: 'contain',
-                  borderRadius: '50%',
-                  background: '#ffffff',
-                  padding: '3px',
-                  border: '2px solid var(--accent-yellow)',
                   flexShrink: 0,
+                  display: 'block',
+                  mixBlendMode: 'lighten',
                 }}
               />
               <span
