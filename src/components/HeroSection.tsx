@@ -159,23 +159,20 @@ export function HeroSection({ titleRef }: HeroSectionProps) {
           System Online &bull; {siteConfig.dates.fullRangeLabel}
         </div>
 
-        <div className="hero-logos">
+        <div className="hero-title-wrap hero-title-with-logos">
           <img
             src={assets.logos.jntuh}
             alt="JNTUH Official Emblem"
             className="hero-logo-jntuh"
           />
+          <h1 ref={titleRef} tabIndex={-1} className="hero-title glitch" data-text={siteConfig.fullTitle}>
+            {siteConfig.fullTitle}
+          </h1>
           <img
             src={assets.logos.aakriti}
             alt={`${siteConfig.fullTitle} Official Logo`}
             className="hero-logo-aakriti"
           />
-        </div>
-
-        <div className="hero-title-wrap">
-          <h1 ref={titleRef} tabIndex={-1} className="hero-title glitch" data-text={siteConfig.fullTitle}>
-            {siteConfig.fullTitle}
-          </h1>
         </div>
 
         <p className="college-subtitle">{siteConfig.hostFullName}</p>

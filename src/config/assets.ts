@@ -13,8 +13,8 @@ export const assets = {
   logos: {
     /** Official AAKRITI 2K27 logo */
     aakriti: '/images/logos/aakriti-logo.png',
-    /** Official JNTUH emblem */
-    jntuh: '/images/logos/jntuh-logo.jpg',
+    /** Official JNTUH emblem (white background) */
+    jntuh: '/images/logos/jntuh-logo-white.png',
   },
 
   hero: {

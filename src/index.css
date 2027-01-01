@@ -531,28 +531,32 @@ select:focus-visible {
   color: var(--magenta);
 }
 
-.hero-logos {
+.hero-title-with-logos {
   display: inline-flex;
   align-items: center;
-  gap: 0.85rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
 }
 
 .hero-logo-jntuh {
-  width: 44px;
-  height: 44px;
+  width: clamp(54px, 7vw, 76px);
+  height: clamp(54px, 7vw, 76px);
   object-fit: contain;
   border-radius: 50%;
   background: #ffffff;
-  padding: 2px;
+  padding: 4px;
   border: 2px solid var(--cyan);
-  box-shadow: 0 0 14px rgba(0, 240, 255, 0.38);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.42);
+  flex-shrink: 0;
 }
 
 .hero-logo-aakriti {
-  height: 46px;
+  height: clamp(54px, 7vw, 78px);
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.48));
+  filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.48));
+  flex-shrink: 0;
 }
 
 .hero-title-wrap {
