@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 
 /**
  * Thin neon scroll progress bar fixed along the very top of the viewport.
@@ -151,5 +152,33 @@ export function ScrollReveal({
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * Floating neon back-to-top button revealed after scrolling past the hero.
+ */
+export function ScrollToTopButton() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setVisible(window.scrollY > 420);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className={`back-to-top ${visible ? 'back-to-top--show' : ''}`}
+      aria-label="Scroll back to top"
+      title="Back to top"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    >
+      <ArrowUp size={18} strokeWidth={2.4} aria-hidden="true" />
+    </button>
   );
 }

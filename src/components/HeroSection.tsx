@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight } from 'lucide-react';
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
@@ -35,7 +36,11 @@ function getCountdown(): CountdownState {
   };
 }
 
-export function HeroSection() {
+interface HeroSectionProps {
+  titleRef: RefObject<HTMLHeadingElement | null>;
+}
+
+export function HeroSection({ titleRef }: HeroSectionProps) {
   const [countdown, setCountdown] = useState<CountdownState>(getCountdown);
   const [modalOpen, setModalOpen] = useState(false);
   const [submittedPass, setSubmittedPass] = useState<{
@@ -109,11 +114,16 @@ export function HeroSection() {
 
   useEffect(() => {
     if (!modalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setModalOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [modalOpen]);
 
   const openModal = () => {
@@ -163,7 +173,7 @@ export function HeroSection() {
         </div>
 
         <div className="hero-title-wrap">
-          <h1 className="hero-title glitch" data-text={siteConfig.fullTitle}>
+          <h1 ref={titleRef} tabIndex={-1} className="hero-title glitch" data-text={siteConfig.fullTitle}>
             {siteConfig.fullTitle}
           </h1>
         </div>
@@ -225,118 +235,120 @@ export function HeroSection() {
         </div>
       </footer>
 
-      {/* Registration Pass Modal (exact first design, populated with OG event chapters) */}
-      {modalOpen && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="reg-modal-title"
-          onClick={() => setModalOpen(false)}
-        >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="modal-close"
-              aria-label="Close registration dialog"
-              onClick={() => setModalOpen(false)}
-            >
-              &times;
-            </button>
-
-            {!submittedPass ? (
-              <>
-                <div className="modal-kicker">// Quick Pass Terminal</div>
-                <h2 className="modal-title" id="reg-modal-title">
-                  {siteConfig.fullTitle} Pass
-                </h2>
-
-                <form onSubmit={handleSubmit} autoComplete="off">
-                  <div className="form-field">
-                    <label htmlFor="reg-name">Full Name</label>
-                    <input
-                      id="reg-name"
-                      type="text"
-                      placeholder="Enter your name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label htmlFor="reg-email">College Email</label>
-                    <input
-                      id="reg-email"
-                      type="email"
-                      placeholder="you@jntuh.ac.in"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label htmlFor="reg-track">Primary Track</label>
-                    <select
-                      id="reg-track"
-                      value={track}
-                      onChange={(e) => setTrack(e.target.value)}
-                    >
-                      {eventChapters.map((ch) => (
-                        <option key={ch.id} value={ch.title}>
-                          {ch.title}
-                        </option>
-                      ))}
-                      <option value="All-Access Fest Pass">All-Access Fest Pass</option>
-                    </select>
-                  </div>
-                  <button type="submit" className="modal-submit">
-                    Confirm Registration
-                  </button>
-                </form>
-              </>
-            ) : (
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  textAlign: 'center',
-                  gap: '0.85rem',
-                  padding: '0.6rem 0',
-                }}
+      {/* Registration Pass Modal portaled to document.body so it sits above navbar & CRT overlay */}
+      {modalOpen &&
+        createPortal(
+          <div
+            className="modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reg-modal-title"
+            onClick={() => setModalOpen(false)}
+          >
+            <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="modal-close"
+                aria-label="Close registration dialog"
+                onClick={() => setModalOpen(false)}
               >
-                <div className="modal-kicker" style={{ color: 'var(--cyan)' }}>
-                  // Access Granted
-                </div>
-                <h2 className="modal-title" style={{ marginBottom: 0 }}>
-                  You&apos;re Locked In!
-                </h2>
-                <p
+                &times;
+              </button>
+
+              {!submittedPass ? (
+                <>
+                  <div className="modal-kicker">// Quick Pass Terminal</div>
+                  <h2 className="modal-title" id="reg-modal-title">
+                    {siteConfig.fullTitle} Pass
+                  </h2>
+
+                  <form onSubmit={handleSubmit} autoComplete="off">
+                    <div className="form-field">
+                      <label htmlFor="reg-name">Full Name</label>
+                      <input
+                        id="reg-name"
+                        type="text"
+                        placeholder="Enter your name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="reg-email">College Email</label>
+                      <input
+                        id="reg-email"
+                        type="email"
+                        placeholder="you@jntuh.ac.in"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="reg-track">Primary Track</label>
+                      <select
+                        id="reg-track"
+                        value={track}
+                        onChange={(e) => setTrack(e.target.value)}
+                      >
+                        {eventChapters.map((ch) => (
+                          <option key={ch.id} value={ch.title}>
+                            {ch.title}
+                          </option>
+                        ))}
+                        <option value="All-Access Fest Pass">All-Access Fest Pass</option>
+                      </select>
+                    </div>
+                    <button type="submit" className="modal-submit">
+                      Confirm Registration
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <div
                   style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.84rem',
-                    color: 'var(--muted)',
-                    lineHeight: 1.55,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    textAlign: 'center',
+                    gap: '0.85rem',
+                    padding: '0.6rem 0',
                   }}
                 >
-                  Demo pass generated for{' '}
-                  <strong style={{ color: 'var(--white)' }}>{submittedPass.name}</strong>
-                  <br />
-                  Track: <span style={{ color: 'var(--cyan)' }}>{submittedPass.track}</span>
-                </p>
-                <div className="ticket-badge">{submittedPass.code}</div>
-                <button
-                  type="button"
-                  className="modal-submit"
-                  onClick={() => setModalOpen(false)}
-                >
-                  Back to {siteConfig.festName}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+                  <div className="modal-kicker" style={{ color: 'var(--cyan)' }}>
+                    // Access Granted
+                  </div>
+                  <h2 className="modal-title" style={{ marginBottom: 0 }}>
+                    You&apos;re Locked In!
+                  </h2>
+                  <p
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.84rem',
+                      color: 'var(--muted)',
+                      lineHeight: 1.55,
+                    }}
+                  >
+                    Demo pass generated for{' '}
+                    <strong style={{ color: 'var(--white)' }}>{submittedPass.name}</strong>
+                    <br />
+                    Track: <span style={{ color: 'var(--cyan)' }}>{submittedPass.track}</span>
+                  </p>
+                  <div className="ticket-badge">{submittedPass.code}</div>
+                  <button
+                    type="button"
+                    className="modal-submit"
+                    onClick={() => setModalOpen(false)}
+                  >
+                    Back to {siteConfig.festName}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }

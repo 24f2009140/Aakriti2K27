@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Volume2, VolumeX, Zap } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { AlertTriangle, SkipForward, Volume2, VolumeX, Zap } from 'lucide-react';
+import repairBotStoryboard from '../assets/repair-bot-storyboard.png';
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
 
 interface ComicIntroProps {
   onComplete: () => void;
+  heroTitleRef: RefObject<HTMLHeadingElement | null>;
 }
 
 type IntroPhase = 'poweron' | 'crash' | 'reboot' | 'crack' | 'shatter';
@@ -13,6 +15,7 @@ interface RebootLogEntry {
   tag: string;
   tone: 'cyan' | 'magenta' | 'yellow';
   text: string;
+  detail?: boolean;
 }
 
 const CRASH_DUMP_LINES = [
@@ -28,13 +31,13 @@ const CRASH_DUMP_LINES = [
 ];
 
 const REBOOT_LOG: RebootLogEntry[] = [
-  { tag: '[  OK  ]', tone: 'cyan', text: 'Stopped systemd-coredump.service — crash dump flushed' },
-  { tag: '[  OK  ]', tone: 'cyan', text: 'Reached target Local File Systems (/dev/nvme0n1p2)' },
-  { tag: '[PURGED]', tone: 'magenta', text: 'Cleared faulted pages [0xffff9a2c00202700..0xffff9a2c00202fff]' },
-  { tag: '[  OK  ]', tone: 'cyan', text: `Loaded kernel module: ${siteConfig.hostName.toLowerCase()}_ucem_net.ko` },
-  { tag: '[ WARN ]', tone: 'yellow', text: 'Upstream socket reset (ERR_CONNECTION_ABORTED) — retrying handshake' },
-  { tag: '[  OK  ]', tone: 'cyan', text: `Mounted ${siteConfig.fullTitle} runtime (${siteConfig.dates.fullRangeLabel})` },
-  { tag: '[  OK  ]', tone: 'cyan', text: 'Started Display Manager — 60fps canvas grid online' },
+  { tag: '[  OK  ]', tone: 'cyan', text: 'Crash dump cleared. Restoring festival data.' },
+  { tag: '[PURGED]', tone: 'magenta', text: 'Cleared faulted pages [0xffff9a2c00202700..0xffff9a2c00202fff]', detail: true },
+  { tag: '[  OK  ]', tone: 'cyan', text: 'Tech Events loaded' },
+  { tag: '[  OK  ]', tone: 'cyan', text: 'Cultural Events loaded' },
+  { tag: '[  OK  ]', tone: 'cyan', text: `Festival dates restored: ${siteConfig.dates.fullRangeLabel}` },
+  { tag: '[  OK  ]', tone: 'cyan', text: `Loaded kernel module: ${siteConfig.hostName.toLowerCase()}_ucem_net.ko`, detail: true },
+  { tag: '[  OK  ]', tone: 'cyan', text: 'Started Display Manager — canvas grid online', detail: true },
   { tag: '[ CRIT ]', tone: 'magenta', text: `BREACHING VIEWPORT :: HANDOVER TO ${siteConfig.fullTitle}` },
 ];
 
@@ -493,7 +496,16 @@ function ShatterBurstCanvas() {
   return <canvas ref={canvasRef} className="cyber-burst-canvas" aria-hidden="true" />;
 }
 
-export function ComicIntro({ onComplete }: ComicIntroProps) {
+function RepairBot({ frame }: { frame: 'arrival' | 'connection' | 'online' }) {
+  return (
+    <div className="cyber-repair-bot" data-frame={frame} aria-hidden="true">
+      <img src={repairBotStoryboard} alt="" width={2172} height={724} draggable={false} />
+    </div>
+  );
+}
+
+export function ComicIntro({ onComplete, heroTitleRef }: ComicIntroProps) {
+  const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [phase, setPhase] = useState<IntroPhase>('poweron');
   const [secondsLeft, setSecondsLeft] = useState<number>(3);
   const [visibleDumpCount, setVisibleDumpCount] = useState<number>(0);
@@ -507,13 +519,15 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
   const [cursorCoords, setCursorCoords] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [clickRipples, setClickRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
   const [joltActive, setJoltActive] = useState<boolean>(false);
+  const [titlePosition, setTitlePosition] = useState<CSSProperties>();
   const rippleIdRef = useRef(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
 
   const completedRef = useRef(false);
   const phaseRef = useRef<IntroPhase>('poweron');
   const timersRef = useRef<number[]>([]);
   const intervalsRef = useRef<number[]>([]);
-  const reducedMotionRef = useRef<boolean>(false);
   const sfxEnabledRef = useRef<boolean>(true);
   const sfxRef = useRef<ReturnType<typeof createSfxEngine> | null>(null);
 
@@ -543,7 +557,6 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
     completedRef.current = true;
     clearAllTimers();
     sfxRef.current?.close();
-    document.body.style.overflow = '';
     onComplete();
   }, [clearAllTimers, onComplete]);
 
@@ -552,6 +565,7 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
       if (phaseRef.current !== 'crash' && phaseRef.current !== 'poweron') return;
       phaseRef.current = 'reboot';
       clearAllTimers();
+      skipRef.current?.focus({ preventScroll: true });
 
       if (fromUserGesture && sfxEnabledRef.current) {
         sfxRef.current?.tick(1040);
@@ -560,7 +574,7 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
       setPhase('reboot');
       setVisibleLogs(0);
 
-      const stepMs = reducedMotionRef.current ? 60 : 112;
+      const stepMs = 140;
 
       REBOOT_LOG.forEach((_, idx) => {
         schedule(() => {
@@ -571,7 +585,7 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
         }, idx * stepMs);
       });
 
-      const bootDoneMs = REBOOT_LOG.length * stepMs + (reducedMotionRef.current ? 80 : 130);
+      const bootDoneMs = REBOOT_LOG.length * stepMs + 130;
 
       // Phase 3: Crack-spread tension beat + scrambled decode into AAKRITI 2K27
       schedule(() => {
@@ -595,10 +609,9 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
               )
               .join('');
             setDecodedTitle(next);
-          }, step * (reducedMotionRef.current ? 8 : 34));
+          }, step * 34);
         }
 
-        const crackHoldMs = reducedMotionRef.current ? 80 : 380;
         schedule(() => {
           // Phase 4: Flashbang + 6-shard explosion + canvas glass burst
           phaseRef.current = 'shatter';
@@ -610,63 +623,72 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
 
           schedule(() => {
             setShardsFlying(true);
-          }, reducedMotionRef.current ? 30 : 70);
+          }, 70);
 
           schedule(() => {
             setFlashActive(false);
             finishIntro();
-          }, reducedMotionRef.current ? 360 : 1120);
-        }, crackHoldMs);
+          }, 1120);
+        }, 380);
       }, bootDoneMs);
     },
     [clearAllTimers, finishIntro, schedule],
   );
 
-  // Initial mount: TV power-on beat -> kernel panic -> 3s countdown (StrictMode-safe)
   useEffect(() => {
-    reducedMotionRef.current =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    sfxRef.current = createSfxEngine();
     completedRef.current = false;
     phaseRef.current = 'poweron';
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const rootStyle = document.documentElement.style;
+    const previousOverflow = rootStyle.overflow;
+    const previousGutter = rootStyle.scrollbarGutter;
+    rootStyle.scrollbarGutter = 'stable';
+    rootStyle.overflow = 'hidden';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    skipRef.current?.focus({ preventScroll: true });
 
-    const powerOnMs = reducedMotionRef.current ? 0 : 310;
+    const cleanUp = () => {
+      clearAllTimers();
+      sfxRef.current?.close();
+      rootStyle.overflow = previousOverflow;
+      rootStyle.scrollbarGutter = previousGutter;
+    };
 
+    if (reducedMotion) {
+      schedule(finishIntro, 700);
+      return cleanUp;
+    }
+
+    const repairBotImage = new Image();
+    repairBotImage.src = repairBotStoryboard;
+    sfxRef.current = createSfxEngine();
     schedule(() => {
       phaseRef.current = 'crash';
       setPhase('crash');
 
       // Rapidly stream kernel dump lines in
-      const dumpStep = reducedMotionRef.current ? 10 : 48;
       CRASH_DUMP_LINES.forEach((_, idx) => {
         schedule(() => {
           setVisibleDumpCount(idx + 1);
-        }, (idx + 1) * dumpStep);
+        }, (idx + 1) * 48);
       });
 
       // Live flickering memory address + panicking CPU/RAM/TEMP telemetry
-      if (!reducedMotionRef.current) {
-        let offset = 0x2700;
-        const hexId = window.setInterval(() => {
-          offset = (offset + 0x10) & 0xffff;
-          setDumpHexAddr(`0xffff9a2c0020${offset.toString(16).padStart(4, '0')}`);
-        }, 90);
-        intervalsRef.current.push(hexId);
+      let offset = 0x2700;
+      const hexId = window.setInterval(() => {
+        offset = (offset + 0x10) & 0xffff;
+        setDumpHexAddr(`0xffff9a2c0020${offset.toString(16).padStart(4, '0')}`);
+      }, 90);
+      intervalsRef.current.push(hexId);
 
-        const telId = window.setInterval(() => {
-          setTelemetry({
-            cpu: 94 + Math.floor(Math.random() * 6),
-            mem: 97 + Math.floor(Math.random() * 3),
-            temp: 91 + Math.floor(Math.random() * 8),
-          });
-        }, 180);
-        intervalsRef.current.push(telId);
-      }
+      const telId = window.setInterval(() => {
+        setTelemetry({
+          cpu: 94 + Math.floor(Math.random() * 6),
+          mem: 97 + Math.floor(Math.random() * 3),
+          temp: 91 + Math.floor(Math.random() * 8),
+        });
+      }, 180);
+      intervalsRef.current.push(telId);
 
       // 3-second auto-reboot countdown
       let remaining = 3;
@@ -681,14 +703,34 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
         }
       }, 1000);
       intervalsRef.current.push(cdId);
-    }, powerOnMs);
+    }, 720);
+
+    return cleanUp;
+  }, [clearAllTimers, finishIntro, reducedMotion, schedule, triggerReboot]);
+
+  const aligningTitle = phase === 'crack' || phase === 'shatter';
+  useLayoutEffect(() => {
+    const title = heroTitleRef.current;
+    if (!aligningTitle || !title) return;
+
+    const align = () => {
+      const { left, top, width } = title.getBoundingClientRect();
+      setTitlePosition({
+        '--intro-title-left': `${left}px`,
+        '--intro-title-top': `${top}px`,
+        '--intro-title-width': `${width}px`,
+      } as CSSProperties);
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(title);
+    window.addEventListener('resize', align);
 
     return () => {
-      clearAllTimers();
-      sfxRef.current?.close();
-      document.body.style.overflow = prevOverflow;
+      observer.disconnect();
+      window.removeEventListener('resize', align);
     };
-  }, [clearAllTimers, schedule, triggerReboot]);
+  }, [aligningTitle, heroTitleRef]);
 
   const handleCrashBackdropClick = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
@@ -711,29 +753,75 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
     [schedule],
   );
 
-  // Track live cursor coords for the crash HUD reticles
   useEffect(() => {
+    if (phase !== 'crash' || window.matchMedia('(pointer: coarse)').matches) return;
     const onMove = (e: MouseEvent) => {
       setCursorCoords({ x: Math.round(e.clientX), y: Math.round(e.clientY) });
     };
     window.addEventListener('mousemove', onMove, { passive: true });
     return () => window.removeEventListener('mousemove', onMove);
-  }, []);
+  }, [phase]);
 
-  // Allow Enter / Space to trigger Force Reboot (counts as user gesture for Web Audio SFX!)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (phaseRef.current === 'crash' && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        finishIntro();
+      } else if (e.key === 'Tab') {
+        const buttons = dialogRef.current?.querySelectorAll('button');
+        if (!buttons?.length) return;
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        const boundary = e.shiftKey ? first : last;
+        if (document.activeElement === boundary) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      } else if (
+        phaseRef.current === 'crash' &&
+        !(e.target instanceof HTMLButtonElement) &&
+        (e.key === 'Enter' || e.key === ' ')
+      ) {
         e.preventDefault();
         triggerReboot(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [triggerReboot]);
+  }, [finishIntro, triggerReboot]);
+
+  const skipButton = (
+    <button ref={skipRef} type="button" className="cyber-skip-btn" onClick={finishIntro}>
+      <SkipForward size={16} aria-hidden="true" />
+      Skip Intro
+    </button>
+  );
+
+  if (reducedMotion) {
+    return (
+      <div
+        ref={dialogRef}
+        className="cyber-intro cyber-intro--dissolve"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${siteConfig.fullTitle} Intro`}
+      >
+        {skipButton}
+        <div className="cyber-dissolve__content">
+          <div className="cyber-poweron__brand">
+            <p>{siteConfig.presentsLabel}</p>
+            <strong>{siteConfig.fullTitle}</strong>
+            <p>{siteConfig.dates.fullRangeLabel}</p>
+          </div>
+          <RepairBot frame="online" />
+        </div>
+      </div>
+    );
+  }
 
   const progressPct = Math.min(100, Math.round((visibleLogs / REBOOT_LOG.length) * 100));
   const isBreach = visibleLogs >= REBOOT_LOG.length;
+  const repairBotFrame = isBreach ? 'online' : visibleLogs >= 3 ? 'connection' : 'arrival';
   const dumpComplete = visibleDumpCount >= CRASH_DUMP_LINES.length;
   const criticalUrgent = phase === 'crash' && secondsLeft <= 1;
   const ringCirc = 2 * Math.PI * 16;
@@ -741,19 +829,26 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
 
   return (
     <div
+      ref={dialogRef}
       className={`cyber-intro ${phase === 'crash' ? 'cyber-intro--shake' : ''} ${
         criticalUrgent ? 'cyber-intro--urgent' : ''
       } ${joltActive ? 'cyber-intro--jolt' : ''} ${phase === 'crack' ? 'cyber-intro--charge' : ''} ${
         phase === 'shatter' ? 'cyber-intro--transparent' : ''
       }`}
+      style={titlePosition}
       role="dialog"
       aria-modal="true"
-      aria-label={`${siteConfig.fullTitle} Kernel Panic Intro`}
+      aria-label={`${siteConfig.fullTitle} Intro`}
     >
+      {skipButton}
       {/* PHASE 0: CRT Phosphor Power-On Horizontal Line Expand */}
       {phase === 'poweron' && (
-        <div className="cyber-poweron" aria-hidden="true">
-          <div className="cyber-poweron__beam" />
+        <div className="cyber-poweron">
+          <div className="cyber-poweron__beam" aria-hidden="true" />
+          <div className="cyber-poweron__brand">
+            <p>{siteConfig.presentsLabel}</p>
+            <strong>{siteConfig.fullTitle}</strong>
+          </div>
         </div>
       )}
 
@@ -831,7 +926,7 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
                   {sfxEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
                   <span>{sfxEnabled ? 'SFX' : 'MUTE'}</span>
                 </button>
-                <span className="cyber-code">SIGSEGV (11) &bull; 0x000000EF</span>
+                <span className="cyber-code cyber-log-detail">SIGSEGV (11) &bull; 0x000000EF</span>
               </div>
             </div>
 
@@ -863,9 +958,9 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
                 FATAL EXCEPTION: 0x000000EF — SEGFAULT
               </h1>
 
-              <div className="cyber-terminal cyber-terminal--dump" aria-live="polite">
+              <div className="cyber-terminal cyber-terminal--dump" aria-hidden="true">
                 {CRASH_DUMP_LINES.slice(0, visibleDumpCount).map((line) => (
-                  <div key={line.ts} className="cyber-terminal__line cyber-dump-enter">
+                  <div key={line.ts} className={`cyber-terminal__line cyber-dump-enter ${line.cls === 'dim' ? 'cyber-log-detail' : ''}`}>
                     <span className="cyber-ts">[{line.ts}]</span>
                     <span className={`cyber-dump--${line.cls}`}>{line.text}</span>
                   </div>
@@ -902,14 +997,14 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
                   onClick={() => triggerReboot(true)}
                 >
                   <Zap size={18} strokeWidth={2.5} aria-hidden="true" />
-                  <span>Force Reboot / Bypass</span>
+                  <span>Force Reboot</span>
                 </button>
               </div>
 
               <div className="cyber-hint-row">
                 <span className="cyber-dump-addr">DUMP: {dumpHexAddr}</span>
                 <span className="cyber-hint">
-                  Enter / Space or Force Reboot to recover (with SFX)
+                  Esc skips the intro
                 </span>
               </div>
             </div>
@@ -921,7 +1016,7 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
       {(phase === 'reboot' || phase === 'crack') && (
         <section
           className={`cyber-reboot ${phase === 'crack' ? 'cyber-reboot--pulse' : ''}`}
-          aria-live="polite"
+          aria-label="Festival system recovery"
         >
           <div className="cyber-reboot__inner">
             <div className="cyber-reboot__header">
@@ -952,15 +1047,18 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
               </div>
             </div>
 
-            <div className="cyber-reboot__log">
-              {REBOOT_LOG.slice(0, visibleLogs).map((entry) => (
-                <div key={entry.text} className="cyber-reboot__line">
-                  <span className={`cyber-reboot__tag cyber-reboot__tag--${entry.tone}`}>
-                    {entry.tag}
-                  </span>
-                  <span>{entry.text}</span>
-                </div>
-              ))}
+            <div className="cyber-reboot__body">
+              <div className="cyber-reboot__log">
+                {REBOOT_LOG.slice(0, visibleLogs).map((entry) => (
+                  <div key={entry.text} className={`cyber-reboot__line ${entry.detail ? 'cyber-log-detail' : ''}`}>
+                    <span className={`cyber-reboot__tag cyber-reboot__tag--${entry.tone}`}>
+                      {entry.tag}
+                    </span>
+                    <span>{entry.text}</span>
+                  </div>
+                ))}
+              </div>
+              <RepairBot frame={repairBotFrame} />
             </div>
 
             <div className="cyber-reboot__progress">
@@ -1024,12 +1122,15 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
                 />
               </svg>
 
-              <div className="cyber-breach-stamp cyber-glitch" data-text={decodedTitle}>
-                {decodedTitle}
-              </div>
             </div>
           )}
         </section>
+      )}
+
+      {phase === 'crack' && (
+        <div className="hero-title cyber-glitch cyber-reveal-title" data-text={decodedTitle} aria-hidden="true">
+          {decodedTitle}
+        </div>
       )}
 
       {/* PHASE 4: 6-SHARD POLYGON SHATTER + CANVAS GLASS/SPARK EXPLOSION */}
@@ -1040,12 +1141,11 @@ export function ComicIntro({ onComplete }: ComicIntroProps) {
         >
           <ShatterBurstCanvas />
 
-          <div className="cyber-shard cyber-shard--1" data-label={siteConfig.fullTitle} />
-          <div className="cyber-shard cyber-shard--2" data-label={siteConfig.fullTitle} />
-          <div className="cyber-shard cyber-shard--3" data-label={siteConfig.fullTitle} />
-          <div className="cyber-shard cyber-shard--4" data-label={siteConfig.fullTitle} />
-          <div className="cyber-shard cyber-shard--5" data-label={siteConfig.fullTitle} />
-          <div className="cyber-shard cyber-shard--6" data-label={siteConfig.fullTitle} />
+          {[1, 2, 3, 4, 5, 6].map((shard) => (
+            <div key={shard} className={`cyber-shard cyber-shard--${shard}`}>
+              <div className="hero-title cyber-reveal-title">{siteConfig.fullTitle}</div>
+            </div>
+          ))}
 
           <svg className="cyber-crack-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
             <g fill="none" strokeLinecap="round">

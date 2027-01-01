@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { hackathonConfig } from '../config/hackathonConfig';
 import { siteConfig } from '../config/siteConfig';
@@ -10,8 +10,36 @@ interface NavbarProps {
 
 export function Navbar({ currentPath, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState<string>('#home');
   const isHackathonActive =
     (currentPath.replace(/\/+$/, '') || '/') === hackathonConfig.routePath;
+
+  // Scroll-spy active section highlight on the main landing route
+  useEffect(() => {
+    if (isHackathonActive) return;
+    const targets = siteConfig.navigation
+      .map((item) => item.href)
+      .filter((href) => href.startsWith('#'))
+      .map((href) => document.querySelector(href))
+      .filter((el): el is Element => el !== null);
+
+    if (targets.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveHash(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHackathonActive]);
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -37,16 +65,20 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
       </a>
 
       <nav aria-label="Primary Navigation" className="topbar-nav">
-        {siteConfig.navigation.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
-            onClick={(e) => handleNavClick(e, item.href)}
-            className="topbar-link"
-          >
-            {item.label}
-          </a>
-        ))}
+        {siteConfig.navigation.map((item) => {
+          const isActive = !isHackathonActive && activeHash === item.href;
+          return (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(e) => handleNavClick(e, item.href)}
+              aria-current={isActive ? 'location' : undefined}
+              className={`topbar-link ${isActive ? 'topbar-link--active' : ''}`}
+            >
+              {item.label}
+            </a>
+          );
+        })}
 
         <a
           href={hackathonConfig.routePath}

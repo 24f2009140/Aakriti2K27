@@ -42,16 +42,15 @@ function extractOAuthErrorFromUrl(): string | null {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(isSupabaseConfigured);
+  const [isLoading, setIsLoading] = useState<boolean>(
+    () => isSupabaseConfigured && Boolean(supabase),
+  );
   const [authError, setAuthError] = useState<string | null>(() =>
     extractOAuthErrorFromUrl(),
   );
 
   useEffect(() => {
-    if (!supabase) {
-      setIsLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
     let isMounted = true;
 

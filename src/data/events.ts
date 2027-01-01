@@ -1,12 +1,19 @@
 import { assets } from '../config/assets';
+import { hackathonConfig } from '../config/hackathonConfig';
+import type { FestivalDay } from './dates';
 
 export interface FestEventItem {
   id: string;
   name: string;
   description: string;
-  dateTime: string;
+  schedule: {
+    days: FestivalDay[];
+    start?: `${number}:${number}`;
+    durationMinutes?: number;
+  };
   venue: string;
   registration: string;
+  registrationLink?: { href: string; label: string };
   coordinators: string;
 }
 
@@ -43,9 +50,10 @@ export const eventChapters: EventChapter[] = [
         name: '24H Build Sprint (Sample)',
         description:
           'Collaborative software and hardware prototyping challenge judged on originality, execution, and campus impact.',
-        dateTime: '27 JAN 2027 • 10:00 AM (Placeholder)',
+        schedule: { days: [1], start: '10:00', durationMinutes: 24 * 60 },
         venue: 'Main Innovation Block — Hall A (Placeholder)',
-        registration: 'Team of 2–4 • Fee & form link to be announced',
+        registration: 'Team of 2–4 • Fee details to be announced',
+        registrationLink: { href: hackathonConfig.routePath, label: 'Hackathon registration' },
         coordinators: 'Tech Lead Name • +91 00000 00000 (Placeholder)',
       },
       {
@@ -53,7 +61,7 @@ export const eventChapters: EventChapter[] = [
         name: 'Robo Arena Showcase (Sample)',
         description:
           'Autonomous and manually controlled bots navigate precision obstacle courses in head-to-head knockout rounds.',
-        dateTime: '27 JAN 2027 • 02:00 PM (Placeholder)',
+        schedule: { days: [1], start: '14:00' },
         venue: 'Central Courtyard Arena (Placeholder)',
         registration: 'Team of 2–3 • Registration opens soon',
         coordinators: 'Robotics Coordinator • +91 00000 00000 (Placeholder)',
@@ -77,7 +85,7 @@ export const eventChapters: EventChapter[] = [
         name: 'Theater Room Screening (Sample)',
         description:
           'Curated movie and short-film screenings inside a darkened theater room with full audio-visual immersion.',
-        dateTime: '27–28 JAN 2027 • Timings TBA',
+        schedule: { days: [1, 2] },
         venue: 'Theater Room (Placeholder)',
         registration: 'Limited seating • Pass details TBA',
         coordinators: 'Event Coordinator • +91 00000 00000 (Placeholder)',
@@ -101,7 +109,7 @@ export const eventChapters: EventChapter[] = [
         name: 'Squad Tactical LAN (Sample)',
         description:
           'Double-elimination PC tournament with live spectator screens and shoutcasted grand finals.',
-        dateTime: '27–28 JAN 2027 • 11:00 AM (Placeholder)',
+        schedule: { days: [1, 2], start: '11:00' },
         venue: 'Seminar Hall C — LAN Zone (Placeholder)',
         registration: '5-Player Squad • BYOG / Rig specs TBA',
         coordinators: 'Esports Lead • +91 00000 00000 (Placeholder)',
@@ -111,7 +119,7 @@ export const eventChapters: EventChapter[] = [
         name: 'Console Knockout Cup (Sample)',
         description:
           'Fast-paced 1v1 sports and fighting game brackets open to casual and competitive players.',
-        dateTime: '28 JAN 2027 • 11:30 AM (Placeholder)',
+        schedule: { days: [2], start: '11:30' },
         venue: 'Student Activity Lounge (Placeholder)',
         registration: 'Individual Entry • On-spot slots subject to availability',
         coordinators: 'Gaming Coordinator • +91 00000 00000 (Placeholder)',
@@ -135,7 +143,7 @@ export const eventChapters: EventChapter[] = [
         name: 'Applied AI & Prototyping Lab (Sample)',
         description:
           'Hands-on session exploring modern generative tools, deployment workflows, and practical student projects.',
-        dateTime: '27 JAN 2027 • 11:00 AM (Placeholder)',
+        schedule: { days: [1], start: '11:00' },
         venue: 'Computer Center 2 (Placeholder)',
         registration: 'Individual • Certificate of participation included',
         coordinators: 'Workshop Lead • +91 00000 00000 (Placeholder)',
@@ -145,7 +153,7 @@ export const eventChapters: EventChapter[] = [
         name: '3D Fabrication & IoT Clinic (Sample)',
         description:
           'Guided walkthrough from CAD concept to printed enclosure and sensor-driven microcontroller demo.',
-        dateTime: '28 JAN 2027 • 10:30 AM (Placeholder)',
+        schedule: { days: [2], start: '10:30' },
         venue: 'Maker Lab Wing (Placeholder)',
         registration: 'Limited seats • Pre-registration required',
         coordinators: 'Lab Coordinator • +91 00000 00000 (Placeholder)',
@@ -169,7 +177,7 @@ export const eventChapters: EventChapter[] = [
         name: 'Free Fire Squad Showdown (Sample)',
         description:
           'Knockout custom-room matches and grand finals played across classic battle royale and clash squad rounds.',
-        dateTime: '27–28 JAN 2027 • Timings TBA',
+        schedule: { days: [1, 2] },
         venue: 'Gaming Arena / Seminar Hall (Placeholder)',
         registration: '4-Player Squad • Entry rules TBA',
         coordinators: 'Esports Coordinator • +91 00000 00000 (Placeholder)',
@@ -193,7 +201,7 @@ export const eventChapters: EventChapter[] = [
         name: 'Blindfold Bash Arena (Sample)',
         description:
           'Timed circle showdown where blindfolded contestants track footsteps and dodge-runners using a soft foam bat.',
-        dateTime: '27–28 JAN 2027 • Timings TBA',
+        schedule: { days: [1, 2] },
         venue: 'Central Open Lawn (Placeholder)',
         registration: 'Individual / On-spot entry • Rules TBA',
         coordinators: 'Fun Events Coordinator • +91 00000 00000 (Placeholder)',

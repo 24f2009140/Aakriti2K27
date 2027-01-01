@@ -3,8 +3,16 @@
  * Replace placeholder dates/times once the official schedule is finalized.
  */
 
+export const festivalDays = [
+  { id: 1, dateLabel: '27 JAN 2027' },
+  { id: 2, dateLabel: '28 JAN 2027' },
+] as const;
+
+export type FestivalDay = (typeof festivalDays)[number]['id'];
+
 export interface ScheduleIssue {
   id: string;
+  day?: FestivalDay;
   issueLabel: string;
   title: string;
   dateDisplay: string;
@@ -12,7 +20,6 @@ export interface ScheduleIssue {
   accent: 'red' | 'blue' | 'yellow' | 'cream';
   summary: string;
   highlights: string[];
-  isPlaceholderNote: string;
 }
 
 export const scheduleIssues: ScheduleIssue[] = [
@@ -30,13 +37,12 @@ export const scheduleIssues: ScheduleIssue[] = [
       'Flagship Competitions & Live Finals',
       'Grand Evening Cultural Showcase',
     ],
-    isPlaceholderNote: 'Month & timings configurable in src/data/dates.ts',
   },
   {
     id: 'tech-special',
     issueLabel: 'TECH SPECIAL',
     title: 'Technical Events',
-    dateDisplay: '[TECH DATE PLACEHOLDER]',
+    dateDisplay: 'Date TBA',
     timeRange: '10:00 AM – 05:00 PM',
     accent: 'blue',
     summary:
@@ -46,13 +52,13 @@ export const scheduleIssues: ScheduleIssue[] = [
       'Robotics & Prototype Expo',
       'Departmental Paper Presentations',
     ],
-    isPlaceholderNote: 'Configure official technical schedule here',
   },
   {
     id: 'day-one',
+    day: 1,
     issueLabel: 'DAY ONE',
     title: 'Day 1 Activities',
-    dateDisplay: '27 JAN 2027',
+    dateDisplay: festivalDays[0].dateLabel,
     timeRange: '09:00 AM – 07:30 PM',
     accent: 'yellow',
     summary:
@@ -62,13 +68,13 @@ export const scheduleIssues: ScheduleIssue[] = [
       '11:00 AM — Technical & Gaming Qualifiers',
       '05:30 PM — Cultural Night Opening Act',
     ],
-    isPlaceholderNote: 'Exact Day 1 time slots to be updated',
   },
   {
     id: 'day-two',
+    day: 2,
     issueLabel: 'DAY TWO',
     title: 'Day 2 Activities',
-    dateDisplay: '28 JAN 2027',
+    dateDisplay: festivalDays[1].dateLabel,
     timeRange: '09:30 AM – 08:30 PM',
     accent: 'cream',
     summary:
@@ -78,6 +84,5 @@ export const scheduleIssues: ScheduleIssue[] = [
       '04:00 PM — Valedictory & Awards',
       '06:30 PM — Grand Finale Stage Show',
     ],
-    isPlaceholderNote: 'Exact Day 2 time slots to be updated',
   },
 ];

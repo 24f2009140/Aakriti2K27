@@ -1,210 +1,145 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Calendar, MapPin, Ticket, UserCheck } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import { ArrowUpRight, Bookmark, Search } from 'lucide-react';
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
-import { eventChapters, type EventChapter } from '../data/events';
+import { eventChapters, type EventSectionType } from '../data/events';
+import { eventAccents } from '../data/festivalProgram';
+import type { EventPanelSelection } from './EventPanel';
 import { ScrollReveal } from './ScrollFX';
 
-const accentColor: Record<EventChapter['accent'], string> = {
-  red: 'var(--magenta)',
-  blue: 'var(--cyan)',
-  yellow: 'var(--yellow)',
-};
+const tracks = [
+  { id: 'tech', title: 'Tech Events', accent: 'cyan' },
+  { id: 'fest', title: 'Fest Events', accent: 'magenta' },
+] as const;
 
-const accentRgb: Record<EventChapter['accent'], string> = {
-  red: '255, 0, 85',
-  blue: '0, 240, 255',
-  yellow: '252, 238, 10',
-};
+interface EventsSectionProps {
+  onOpen: (selection: EventPanelSelection) => void;
+  onViewSaved: () => void;
+  savedCount: number;
+}
 
-export function EventsSection() {
-  const [selectedChapter, setSelectedChapter] = useState<EventChapter | null>(null);
+export function EventsSection({ onOpen, onViewSaved, savedCount }: EventsSectionProps) {
+  const [query, setQuery] = useState('');
+  const [track, setTrack] = useState<EventSectionType | 'all'>('all');
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
-  useEffect(() => {
-    if (!selectedChapter) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedChapter(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedChapter]);
-
-  const techChapters = eventChapters.filter((c) => c.section === 'tech');
-  const festChapters = eventChapters.filter((c) => c.section === 'fest');
-
-  const renderGrid = (chapters: EventChapter[]) => (
-    <div className="events-grid">
-      {chapters.map((chapter, idx) => {
-        const rgb = accentRgb[chapter.accent];
-        const src = imgErrors[chapter.id] ? assets.fallbacks.landscape : chapter.image;
-
-        return (
-          <ScrollReveal key={chapter.id} delayMs={idx * 95}>
-            <article
-              className="glow-card event-card"
-              style={{ '--accent': rgb, height: '100%' } as React.CSSProperties}
-            >
-            <div className="event-card__media">
-              <img
-                src={src}
-                alt={chapter.imageAlt}
-                loading="lazy"
-                onError={() =>
-                  setImgErrors((prev) => ({ ...prev, [chapter.id]: true }))
-                }
-              />
-              <div className="event-card__scrim" />
-              <span className="event-card__code">{chapter.chapterCode}</span>
-              <div className="event-card__overlay">
-                <div className="event-card__tagline">{chapter.tagline}</div>
-                <h4 className="event-card__title">{chapter.title}</h4>
-              </div>
-            </div>
-
-            <div className="event-card__body">
-              <p className="event-card__summary">{chapter.summary}</p>
-              <div className="event-card__foot">
-                <span className="event-card__count">
-                  {chapter.events.length}{' '}
-                  {chapter.events.length === 1 ? 'Event' : 'Events'}
-                </span>
-                <button
-                  type="button"
-                  className="event-open-btn"
-                  onClick={() => setSelectedChapter(chapter)}
-                >
-                  <span>Open Chapter</span>
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-            </article>
-          </ScrollReveal>
-        );
-      })}
-    </div>
-  );
+  const results = eventChapters
+    .filter((chapter) => track === 'all' || chapter.section === track)
+    .map((chapter) => ({
+      chapter,
+      items: chapter.events.filter((item) => {
+        const text = [chapter.title, item.name, item.description, item.venue].join(' ').toLowerCase();
+        return terms.every((term) => text.includes(term));
+      }),
+    }))
+    .filter(({ items }) => items.length > 0);
+  const resultCount = results.reduce((total, { items }) => total + items.length, 0);
 
   return (
     <section id="events" className="cyber-section cyber-section--alt">
       <div className="container">
         <ScrollReveal>
           <div className="section-head">
-            <span className="section-eyebrow section-eyebrow--magenta">
-              // Story Arcs // {siteConfig.fullTitle}
-            </span>
-            <h2 className="section-heading">Events Lineup</h2>
-            <p className="section-lead">
-              Organized into two flagship tracks: <strong>Tech Events</strong> and{' '}
-              <strong>Fest Events</strong>. Select any chapter to preview its sample lineup from{' '}
-              <code>src/data/events.ts</code>.
-            </p>
+            <span className="section-eyebrow section-eyebrow--magenta">// Story Arcs // {siteConfig.fullTitle}</span>
+            <h2 className="section-heading" id="events-heading" tabIndex={-1}>Events Lineup</h2>
+            <p className="section-lead">Open a chapter for event details, or search the lineup by name or venue.</p>
           </div>
         </ScrollReveal>
 
-        <div style={{ marginBottom: '3.25rem' }}>
-          <div
-            className="track-header"
-            style={{ '--track-accent': 'var(--cyan)' } as React.CSSProperties}
-          >
-            <h3>01 // Tech Events</h3>
-            <span className="section-eyebrow section-eyebrow--cyan">
-              {techChapters.length} Chapters
-            </span>
+        <div className="program-toolbar">
+          <label className="program-search">
+            <Search size={17} aria-hidden="true" />
+            <span>Search events</span>
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or venue" />
+          </label>
+          <div className="program-switch" role="group" aria-label="Event track">
+            <button type="button" className="program-btn" aria-pressed={track === 'all'} onClick={() => setTrack('all')}>All</button>
+            {tracks.map((option) => (
+              <button key={option.id} type="button" className="program-btn" aria-pressed={track === option.id} onClick={() => setTrack(option.id)}>
+                {option.title}
+              </button>
+            ))}
           </div>
-          {renderGrid(techChapters)}
+          <button type="button" className="program-btn" onClick={onViewSaved}>
+            <Bookmark size={16} aria-hidden="true" /> My Schedule{savedCount > 0 ? ' (' + savedCount + ')' : ''}
+          </button>
         </div>
 
-        <div>
-          <div
-            className="track-header"
-            style={{ '--track-accent': 'var(--magenta)' } as React.CSSProperties}
-          >
-            <h3>02 // Fest Events</h3>
-            <span className="section-eyebrow section-eyebrow--magenta">
-              {festChapters.length} Chapters
-            </span>
+        <p className="program-results" role="status">
+          {resultCount} {resultCount === 1 ? 'event' : 'events'}{terms.length ? ' found' : ''}
+        </p>
+
+        {results.length === 0 && (
+          <div className="program-empty glow-card">
+            <p>No events match your search.</p>
+            <button type="button" className="program-btn" onClick={() => { setQuery(''); setTrack('all'); }}>Clear Filters</button>
           </div>
-          {renderGrid(festChapters)}
-        </div>
-      </div>
+        )}
 
-      {selectedChapter && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="chapter-modal-title"
-          onClick={() => setSelectedChapter(null)}
-        >
-          <div
-            className="modal-card modal-card--wide"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="modal-close"
-              aria-label="Close chapter details"
-              onClick={() => setSelectedChapter(null)}
-            >
-              &times;
-            </button>
+        {tracks.map((option) => {
+          const chapters = results.filter(({ chapter }) => chapter.section === option.id);
+          if (!chapters.length) return null;
 
-            <div className="modal-kicker">// {selectedChapter.chapterCode}</div>
-            <h3 className="modal-title" id="chapter-modal-title">
-              {selectedChapter.title}
-            </h3>
+          return (
+            <div key={option.id} className="program-track">
+              <div className="track-header" style={{ '--track-accent': 'var(--' + option.accent + ')' } as CSSProperties}>
+                <h3>{option.title}</h3>
+                <span className={'section-eyebrow section-eyebrow--' + option.accent}>
+                  {chapters.length} {chapters.length === 1 ? 'Chapter' : 'Chapters'}
+                </span>
+              </div>
 
-            <p
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.78rem',
-                color: 'var(--muted)',
-                marginBottom: '1.15rem',
-              }}
-            >
-              Sample placeholder lineup — update event names, rules, venues, and registration links
-              in <span style={{ color: 'var(--cyan)' }}>src/data/events.ts</span>.
-            </p>
+              <div className="events-grid">
+                {chapters.map(({ chapter, items }, index) => (
+                  <ScrollReveal key={chapter.id} delayMs={index * 95}>
+                    <article className="glow-card event-card" style={{ '--accent': eventAccents[chapter.accent], height: '100%' } as CSSProperties}>
+                      <div className="event-card__media">
+                        <img
+                          src={imgErrors[chapter.id] ? assets.fallbacks.landscape : chapter.image}
+                          alt={chapter.imageAlt}
+                          loading="lazy"
+                          onError={() => setImgErrors((previous) => previous[chapter.id] ? previous : { ...previous, [chapter.id]: true })}
+                        />
+                        <div className="event-card__scrim" />
+                        <span className="event-card__code">{chapter.chapterCode}</span>
+                        <div className="event-card__overlay">
+                          <div className="event-card__tagline">{chapter.tagline}</div>
+                          <h4 className="event-card__title">{chapter.title}</h4>
+                        </div>
+                      </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {selectedChapter.events.map((ev) => (
-                <div
-                  key={ev.id}
-                  className="modal-event-item"
-                  style={
-                    { '--ev-accent': accentColor[selectedChapter.accent] } as React.CSSProperties
-                  }
-                >
-                  <h4>{ev.name}</h4>
-                  <p style={{ fontSize: '0.9rem', lineHeight: 1.55, color: 'var(--warm)' }}>
-                    {ev.description}
-                  </p>
-                  <div className="modal-event-meta">
-                    <div>
-                      <Calendar size={13} color="#fcee0a" aria-hidden="true" />
-                      <span>{ev.dateTime}</span>
-                    </div>
-                    <div>
-                      <MapPin size={13} color="#ff0055" aria-hidden="true" />
-                      <span>{ev.venue}</span>
-                    </div>
-                    <div>
-                      <Ticket size={13} color="#00f0ff" aria-hidden="true" />
-                      <span>{ev.registration}</span>
-                    </div>
-                    <div>
-                      <UserCheck size={13} color="#fcee0a" aria-hidden="true" />
-                      <span>{ev.coordinators}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                      <div className="event-card__body">
+                        <p className="event-card__summary">{chapter.summary}</p>
+                        {terms.length > 0 && (
+                          <ul className="program-search-matches">
+                            {items.map((event) => (
+                              <li key={event.id}>
+                                <button type="button" onClick={() => onOpen({ chapter, event })}>
+                                  {event.name} <ArrowUpRight size={14} aria-hidden="true" />
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <div className="event-card__foot">
+                          <span className="event-card__count">
+                            {items.length} {items.length === 1 ? 'Event' : 'Events'}
+                          </span>
+                          <button type="button" className="event-open-btn" aria-label={'Open chapter: ' + chapter.title} onClick={() => onOpen({ chapter })}>
+                            <span>Open Chapter</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  </ScrollReveal>
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          );
+        })}
+      </div>
     </section>
   );
 }
