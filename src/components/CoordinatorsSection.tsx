@@ -197,7 +197,9 @@ function StudentCoordinatorCard({ profile }: { profile: CoordinatorProfile }) {
           <p className="student-card__desc">{profile.description}</p>
         </div>
 
-        <div className="student-card__contact">{profile.contact}</div>
+        {profile.contact && (
+          <div className="student-card__contact">{profile.contact}</div>
+        )}
       </div>
     </article>
   );

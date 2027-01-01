@@ -54,11 +54,21 @@ export function ContactFooter() {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Mail size={14} color="#00f0ff" aria-hidden="true" />
-                <span>{siteConfig.contact.email}</span>
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  style={{ color: 'var(--warm)', textDecoration: 'none' }}
+                >
+                  {siteConfig.contact.email}
+                </a>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Phone size={14} color="#fcee0a" aria-hidden="true" />
-                <span>{siteConfig.contact.phone}</span>
+                <a
+                  href={`tel:${siteConfig.contact.phone.replace(/\s+/g, '')}`}
+                  style={{ color: 'var(--warm)', textDecoration: 'none' }}
+                >
+                  {siteConfig.contact.phone}
+                </a>
               </div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
                 <MapPin size={14} color="#ff0055" style={{ marginTop: 2, flexShrink: 0 }} aria-hidden="true" />
@@ -89,9 +99,15 @@ export function ContactFooter() {
               }}
             >
               {siteConfig.contact.socials.map((s) => (
-                <span key={s.label}>
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: 'var(--warm)', textDecoration: 'none' }}
+                >
                   <strong style={{ color: 'var(--cyan)' }}>{s.label}:</strong> {s.handle}
-                </span>
+                </a>
               ))}
             </div>
           </div>

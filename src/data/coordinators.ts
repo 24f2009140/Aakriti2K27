@@ -88,7 +88,7 @@ export const coordinators: CoordinatorProfile[] = [
     image: assets.coordinators.facultyStaff,
     description:
       'Primary faculty mentor to the student organizing committees, overseeing approvals, event governance, schedules, and inter-college outreach.',
-    contact: 'coordinator.placeholder@jntuh.ac.in • +91 00000 00001',
+    contact: 'coordinator.placeholder@jntuh.ac.in',
     dossierCode: 'DOSSIER F-03',
     additionalInfo: 'Primary Leadership • Student & Event Governance',
   },
@@ -106,7 +106,7 @@ export const coordinators: CoordinatorProfile[] = [
     image: assets.coordinators.facultyTechAdvisor,
     description:
       'Supervising hackathons, robotics exhibitions, project expos, and industry-partnered workshops across all technical chapters.',
-    contact: 'tech.faculty@jntuh.ac.in • +91 00000 00002',
+    contact: 'tech.faculty@jntuh.ac.in',
     dossierCode: 'DOSSIER F-04',
     additionalInfo: 'Faculty Committee • Labs, Equipment & Jury Panel',
   },
@@ -120,7 +120,7 @@ export const coordinators: CoordinatorProfile[] = [
     image: assets.coordinators.facultyCulturalAdvisor,
     description:
       'Mentoring main-stage programming, cultural judging panels, campus hospitality standards, and student safety protocols.',
-    contact: 'cultural.faculty@jntuh.ac.in • +91 00000 00003',
+    contact: 'cultural.faculty@jntuh.ac.in',
     dossierCode: 'DOSSIER F-05',
     additionalInfo: 'Faculty Committee • Stage, Culture & Student Welfare',
   },
@@ -140,7 +140,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Final Year',
     image: assets.coordinators.student01,
     description: 'Leading overall fest execution, committee sync, and official representation.',
-    contact: '+91 00000 00101',
+    contact: '',
     dossierCode: 'UNIT S-01',
   },
   {
@@ -153,7 +153,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Final Year',
     image: assets.coordinators.student02,
     description: 'Driving cross-team milestones, approvals, and stage-day readiness across venues.',
-    contact: '+91 00000 00102',
+    contact: '',
     dossierCode: 'UNIT S-02',
   },
 
@@ -168,7 +168,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Final Year',
     image: assets.coordinators.student03,
     description: 'Overseeing registration flow, campus scheduling, and helpdesk operations.',
-    contact: '+91 00000 00103',
+    contact: '',
     dossierCode: 'UNIT S-03',
   },
   {
@@ -181,7 +181,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Final Year',
     image: assets.coordinators.student04,
     description: 'Managing inter-college communications, participant kits, and desk volunteers.',
-    contact: '+91 00000 00104',
+    contact: '',
     dossierCode: 'UNIT S-04',
   },
   {
@@ -194,7 +194,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Third Year',
     image: assets.coordinators.student05,
     description: 'Coordinating ground signage, crowd flow, and venue turnaround checklists.',
-    contact: '+91 00000 00105',
+    contact: '',
     dossierCode: 'UNIT S-05',
   },
 
@@ -209,7 +209,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Final Year',
     image: assets.coordinators.student06,
     description: 'Curating hackathons, coding sprints, and technical jury coordination.',
-    contact: '+91 00000 00106',
+    contact: '',
     dossierCode: 'UNIT S-06',
   },
   {
@@ -222,7 +222,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Third Year',
     image: assets.coordinators.student07,
     description: 'Managing robo-arena tracks, prototype expos, and maker lab workshops.',
-    contact: '+91 00000 00107',
+    contact: '',
     dossierCode: 'UNIT S-07',
   },
   {
@@ -235,7 +235,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Third Year',
     image: assets.coordinators.student08,
     description: 'Running squad gaming brackets, casting setups, and server checks.',
-    contact: '+91 00000 00108',
+    contact: '',
     dossierCode: 'UNIT S-08',
   },
 
@@ -250,7 +250,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Final Year',
     image: assets.coordinators.student09,
     description: 'Directing main-stage lineups, sound checks, and closing-night flow.',
-    contact: '+91 00000 00109',
+    contact: '',
     dossierCode: 'UNIT S-09',
   },
   {
@@ -263,7 +263,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Third Year',
     image: assets.coordinators.student10,
     description: 'Handling auditions, stage plots, and acoustic readiness for live bands.',
-    contact: '+91 00000 00110',
+    contact: '',
     dossierCode: 'UNIT S-10',
   },
   {
@@ -276,7 +276,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Third Year',
     image: assets.coordinators.student11,
     description: 'Coordinating choreography slots, rehearsal schedules, and audio cues.',
-    contact: '+91 00000 00111',
+    contact: '',
     dossierCode: 'UNIT S-11',
   },
 
@@ -291,7 +291,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Final Year',
     image: assets.coordinators.student12,
     description: 'Leading campus promotions, sponsor relations, and guest invitations.',
-    contact: '+91 00000 00112',
+    contact: '',
     dossierCode: 'UNIT S-12',
   },
   {
@@ -304,7 +304,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Third Year',
     image: assets.coordinators.student13,
     description: 'Crafting posters, stage visuals, comic-alley installations, and brand assets.',
-    contact: '+91 00000 00113',
+    contact: '',
     dossierCode: 'UNIT S-13',
   },
   {
@@ -317,7 +317,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Third Year',
     image: assets.coordinators.student14,
     description: 'Directing photo coverage, aftermovie reels, and live social updates.',
-    contact: '+91 00000 00114',
+    contact: '',
     dossierCode: 'UNIT S-14',
   },
 
@@ -332,7 +332,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Final Year',
     image: assets.coordinators.student15,
     description: 'Managing guest reception, accommodation support, and helpdesk assistance.',
-    contact: '+91 00000 00115',
+    contact: '',
     dossierCode: 'UNIT S-15',
   },
   {
@@ -345,7 +345,7 @@ export const coordinators: CoordinatorProfile[] = [
     yearOrRole: 'Second Year',
     image: assets.coordinators.student16,
     description: 'Coordinating inventory, backstage props, power distribution, and supplies.',
-    contact: '+91 00000 00116',
+    contact: '',
     dossierCode: 'UNIT S-16',
   },
 ];

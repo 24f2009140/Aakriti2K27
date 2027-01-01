@@ -48,14 +48,16 @@ export const siteConfig = {
   ],
 
   contact: {
-    email: 'aakriti2k27.placeholder@jntuh.ac.in',
-    phone: '+91 00000 00000 (Placeholder)',
-    venue: 'JNTUH Main Campus, Kukatpally, Hyderabad',
-    officeNote: 'Replace with official fest helpdesk contact & venue block details.',
+    email: 'aakriti2k27@proton.me',
+    phone: '+91 63023 33436',
+    venue: 'JNTUH University College of Engineering Manthani, Telangana',
+    officeNote: 'Official fest helpdesk contact.',
     socials: [
-      { label: 'Instagram', href: '#contact', handle: '@aakriti2k27_placeholder' },
-      { label: 'YouTube', href: '#contact', handle: 'AAKRITI Official' },
-      { label: 'X / Twitter', href: '#contact', handle: '@aakriti_jntuh' },
+      {
+        label: 'Instagram',
+        href: 'https://www.instagram.com/aakriti2k27',
+        handle: '@aakriti2k27',
+      },
     ],
   },
 } as const;

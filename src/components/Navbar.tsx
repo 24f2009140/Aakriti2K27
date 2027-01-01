@@ -17,28 +17,55 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
   // Scroll-spy active section highlight on the main landing route
   useEffect(() => {
     if (isHackathonActive) return;
-    const targets = siteConfig.navigation
+
+    const sectionIds = siteConfig.navigation
       .map((item) => item.href)
       .filter((href) => href.startsWith('#'))
-      .map((href) => document.querySelector(href))
-      .filter((el): el is Element => el !== null);
+      .map((href) => href.slice(1));
 
-    if (targets.length === 0) return;
+    let rafId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveHash(`#${visible[0].target.id}`);
+    const updateActive = () => {
+      rafId = 0;
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      // At the bottom of the page, always highlight the final section (#contact)
+      if (docHeight > 0 && scrollBottom >= docHeight - 40) {
+        const last = sectionIds[sectionIds.length - 1];
+        if (last) {
+          setActiveHash(`#${last}`);
+          return;
         }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
-    );
+      }
 
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      const marker = 160;
+      let current = sectionIds[0] ?? 'home';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= marker) {
+          current = id;
+        }
+      }
+      setActiveHash(`#${current}`);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateActive);
+      }
+    };
+
+    updateActive();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [isHackathonActive]);
 
   const handleNavClick = (
@@ -47,6 +74,9 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
   ) => {
     e.preventDefault();
     setMobileOpen(false);
+    if (to.startsWith('#')) {
+      setActiveHash(to);
+    }
     onNavigate(to);
   };
 
