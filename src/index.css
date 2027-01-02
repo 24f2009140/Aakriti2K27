@@ -4283,3 +4283,152 @@ select:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .sponsors-track { animation: none; }
 }
+
+/* -------------------------------------------
+   STUDENT COORDINATORS — CENTERED ROLE BARS & EQUIDISTANT TILES
+------------------------------------------- */
+.student-role-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+}
+
+.student-role-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.student-role-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.student-role-bar__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 240, 255, 0.5),
+    transparent
+  );
+}
+
+.student-role-bar__title {
+  margin: 0;
+  padding: 0.45rem 1.35rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.76rem, 1.8vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--yellow);
+  background: rgba(8, 11, 24, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.5);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.14);
+  white-space: nowrap;
+}
+
+.student-role-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 1.5rem;
+}
+
+.student-role-grid > .drop-slot {
+  width: 240px;
+  max-width: 100%;
+  flex: 0 0 240px;
+}
+
+@media (max-width: 560px) {
+  .student-role-grid > .drop-slot {
+    width: 100%;
+    max-width: 300px;
+    flex: 0 1 300px;
+  }
+}
+
+.student-tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.student-tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--cyan);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.24);
+}
+
+.student-tile__portrait {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: #04050c;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.22);
+}
+
+.student-tile__portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  display: block;
+}
+
+.student-tile__body {
+  padding: 0.95rem 0.85rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex: 1;
+  text-align: center;
+}
+
+.student-tile__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.student-tile__linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--cyan);
+  padding: 0.28rem 0.7rem;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(0, 240, 255, 0.06);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.student-tile__linkedin:hover {
+  background: var(--cyan);
+  color: var(--bg);
+  border-color: var(--cyan);
+}

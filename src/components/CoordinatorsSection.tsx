@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, Building2, ChevronDown, ChevronUp, Mail, Search, Users, X } from 'lucide-react';
+import { Award, Building2, ChevronDown, ChevronUp, ExternalLink, Mail, Users } from 'lucide-react';
 import { assets } from '../config/assets';
 import { siteConfig } from '../config/siteConfig';
 import {
@@ -15,12 +15,6 @@ const FACULTY_ACCENTS = [
   '255, 0, 85',   // neon magenta
 ];
 
-/**
- * Clipped scroll-drop wrapper:
- * - While hidden/falling: `overflow: hidden` keeps the tile strictly inside its
- *   own slot so it drops from above WITHOUT ever passing in front of other elements.
- * - Once settled: switches to `overflow: visible` so hover float + outer glow never clip.
- */
 function DropReveal({
   delayMs = 0,
   children,
@@ -162,43 +156,39 @@ function FacultyCoordinatorDossier({
   );
 }
 
-function StudentCoordinatorCard({ profile }: { profile: CoordinatorProfile }) {
+/**
+ * Minimal, equidistant student coordinator tile:
+ * ONLY photo, name, and LinkedIn hyperlink.
+ */
+function StudentCoordinatorTile({ profile }: { profile: CoordinatorProfile }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
     <article
-      className="cyber-card student-card"
+      className="cyber-card student-tile"
       aria-label={`Student coordinator: ${profile.name}`}
     >
-      <div className="student-card__portrait">
+      <div className="student-tile__portrait">
         <img
           src={imgFailed ? assets.fallbacks.portrait : profile.image}
-          alt={`${profile.name} — ${profile.designation}`}
+          alt={profile.name}
           loading="lazy"
           onError={() => setImgFailed(true)}
         />
-        <div className="student-card__scrim" />
-        <span className="student-card__code">{profile.dossierCode}</span>
-        <div className="student-card__cap">
-          <div className="student-card__role">{profile.designation}</div>
-          <div className="student-card__name">{profile.name}</div>
-        </div>
       </div>
 
-      <div className="student-card__body">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-          <div className="student-card__meta">
-            <span>
-              {profile.department}
-              {profile.yearOrRole ? ` • ${profile.yearOrRole}` : ''}
-            </span>
-            <span className="student-card__pill">{profile.group}</span>
-          </div>
-          <p className="student-card__desc">{profile.description}</p>
-        </div>
-
-        {profile.contact && (
-          <div className="student-card__contact">{profile.contact}</div>
+      <div className="student-tile__body">
+        <h4 className="student-tile__name">{profile.name}</h4>
+        {profile.linkedinUrl && (
+          <a
+            href={profile.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="student-tile__linkedin"
+          >
+            <span>LinkedIn</span>
+            <ExternalLink size={12} aria-hidden="true" />
+          </a>
         )}
       </div>
     </article>
@@ -206,8 +196,6 @@ function StudentCoordinatorCard({ profile }: { profile: CoordinatorProfile }) {
 }
 
 export function CoordinatorsSection() {
-  const [activeGroup, setActiveGroup] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
   const [showFacultyCommittee, setShowFacultyCommittee] = useState<boolean>(true);
 
   const primaryLeadership = useMemo(
@@ -226,43 +214,18 @@ export function CoordinatorsSection() {
     [],
   );
 
-  const allStudents = useMemo(
-    () => coordinators.filter((c) => c.category === 'student'),
-    [],
+  const studentSections = useMemo(() => {
+    const allStudents = coordinators.filter((c) => c.category === 'student');
+    return STUDENT_GROUPS.map((group) => ({
+      role: group,
+      members: allStudents.filter((s) => s.group === group),
+    })).filter((section) => section.members.length > 0);
+  }, []);
+
+  const totalStudents = useMemo(
+    () => studentSections.reduce((sum, s) => sum + s.members.length, 0),
+    [studentSections],
   );
-
-  const studentFilterOptions = useMemo(() => {
-    const presentGroups = Array.from(new Set(allStudents.map((s) => s.group)));
-    const ordered = [
-      ...STUDENT_GROUPS.filter((g) => presentGroups.includes(g)),
-      ...presentGroups.filter((g) => !(STUDENT_GROUPS as readonly string[]).includes(g)),
-    ];
-    return ['All', ...ordered];
-  }, [allStudents]);
-
-  const groupCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: allStudents.length };
-    for (const s of allStudents) {
-      counts[s.group] = (counts[s.group] ?? 0) + 1;
-    }
-    return counts;
-  }, [allStudents]);
-
-  const filteredStudents = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return allStudents.filter((s) => {
-      const matchesGroup = activeGroup === 'All' || s.group === activeGroup;
-      if (!matchesGroup) return false;
-      if (!q) return true;
-      return (
-        s.name.toLowerCase().includes(q) ||
-        s.designation.toLowerCase().includes(q) ||
-        s.department.toLowerCase().includes(q) ||
-        s.group.toLowerCase().includes(q) ||
-        (s.yearOrRole?.toLowerCase().includes(q) ?? false)
-      );
-    });
-  }, [allStudents, activeGroup, searchQuery]);
 
   return (
     <section id="coordinators" className="cyber-section">
@@ -271,12 +234,11 @@ export function CoordinatorsSection() {
           <span className="section-eyebrow">// The Crew // Directory</span>
           <h2 className="section-heading">Coordinators</h2>
           <p className="section-lead">
-            Organizing committees for <strong>{siteConfig.fullTitle}</strong>. Search or filter
-            student teams instantly.
+            Organizing committees for <strong>{siteConfig.fullTitle}</strong>.
           </p>
         </div>
 
-        {/* 01 // Primary Leadership (Principal, Vice Principal, Chief Coord) */}
+        {/* 01 // Primary Leadership */}
         <div style={{ marginBottom: '3rem' }}>
           <div className="coord-subhead">
             <h3>01 // Primary Leadership</h3>
@@ -301,27 +263,17 @@ export function CoordinatorsSection() {
           <div style={{ marginBottom: '3.5rem' }}>
             <button
               type="button"
-              className="cyber-card collapse-bar"
+              className="collapse-toggle"
               aria-expanded={showFacultyCommittee}
               onClick={() => setShowFacultyCommittee((open) => !open)}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 'clamp(0.95rem, 2.2vw, 1.12rem)',
-                    letterSpacing: '0.14em',
-                    textTransform: 'uppercase',
-                    color: 'var(--white)',
-                  }}
-                >
-                  02 // Faculty Coordinators
-                </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.7rem' }}>
+                <strong>02 // Faculty Coordinators</strong>
                 <span className="section-eyebrow section-eyebrow--cyan">
                   {facultyCommittee.length} Members
                 </span>
-              </div>
-              <span className="collapse-bar__action">
+              </span>
+              <span className="collapse-toggle__action">
                 <span>{showFacultyCommittee ? 'Collapse' : 'Expand'}</span>
                 {showFacultyCommittee ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </span>
@@ -342,107 +294,35 @@ export function CoordinatorsSection() {
           </div>
         )}
 
-        {/* 03 // Student Coordinators */}
-        <div>
+        {/* 03 // Student Coordinators — Role Sections with Centered Bars & Equidistant Tiles */}
+        <div className="student-dir">
           <div className="coord-subhead">
-            <div>
-              <h3>03 // Student Coordinators</h3>
-              <p className="coord-helper">
-                Showing {filteredStudents.length} of {allStudents.length} student coordinators
-              </p>
-            </div>
+            <h3>03 // Student Coordinators</h3>
             <span className="section-eyebrow section-eyebrow--cyan">
               <Users size={12} aria-hidden="true" />
-              <span>{studentFilterOptions.length - 1} Teams</span>
+              <span>{totalStudents} Members</span>
             </span>
           </div>
 
-          <div className="cyber-card coord-toolbar">
-            <div className="search-wrap">
-              <Search size={16} className="search-icon" aria-hidden="true" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name, role, department, or team..."
-                aria-label="Search student coordinators"
-                className="search-input"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  className="search-clear"
-                  onClick={() => setSearchQuery('')}
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
+          <div className="student-role-sections">
+            {studentSections.map((section) => (
+              <div key={section.role} className="student-role-section">
+                <div className="student-role-bar">
+                  <span className="student-role-bar__line" aria-hidden="true" />
+                  <h4 className="student-role-bar__title">{section.role}</h4>
+                  <span className="student-role-bar__line" aria-hidden="true" />
+                </div>
 
-            <div
-              className="filter-bar"
-              role="tablist"
-              aria-label="Filter student coordinators by committee"
-            >
-              {studentFilterOptions.map((group) => {
-                const isActive = activeGroup === group;
-                return (
-                  <button
-                    key={group}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveGroup(group)}
-                    className={`filter-chip ${isActive ? 'filter-chip--active' : ''}`}
-                  >
-                    <span>{group}</span>
-                    <span className="filter-count">{groupCounts[group] ?? 0}</span>
-                  </button>
-                );
-              })}
-            </div>
+                <div className="student-role-grid">
+                  {section.members.map((student, idx) => (
+                    <DropReveal key={student.id} delayMs={(idx % 4) * 70}>
+                      <StudentCoordinatorTile profile={student} />
+                    </DropReveal>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-
-          {filteredStudents.length > 0 ? (
-            <div className="student-grid">
-              {filteredStudents.map((student, idx) => (
-                <DropReveal
-                  key={`${activeGroup}-${student.id}`}
-                  delayMs={(idx % 4) * 90}
-                >
-                  <StudentCoordinatorCard profile={student} />
-                </DropReveal>
-              ))}
-            </div>
-          ) : (
-            <div
-              className="cyber-card"
-              style={{
-                padding: '2.25rem 1.5rem',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '0.9rem',
-              }}
-            >
-              <p style={{ color: 'var(--warm)', fontSize: '0.95rem' }}>
-                No coordinators matched <strong>&ldquo;{searchQuery}&rdquo;</strong> in{' '}
-                <strong>{activeGroup}</strong>.
-              </p>
-              <button
-                type="button"
-                className="event-open-btn"
-                onClick={() => {
-                  setActiveGroup('All');
-                  setSearchQuery('');
-                }}
-              >
-                Reset Filters
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </section>
