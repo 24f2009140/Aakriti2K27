@@ -271,8 +271,8 @@ export function CoordinatorsSection() {
           <span className="section-eyebrow">// The Crew // Directory</span>
           <h2 className="section-heading">Coordinators</h2>
           <p className="section-lead">
-            Organizing committees for <strong>{siteConfig.fullTitle}</strong> loaded directly from{' '}
-            <code>src/data/coordinators.ts</code>. Search or filter student teams instantly.
+            Organizing committees for <strong>{siteConfig.fullTitle}</strong>. Search or filter
+            student teams instantly.
           </p>
         </div>
 

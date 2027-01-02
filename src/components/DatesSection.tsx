@@ -32,7 +32,6 @@ export function DatesSection({ view, onChangeView, saved, onOpenEvent, onToggleS
         <ScrollReveal>
           <div className="section-head">
             <span className="section-eyebrow section-eyebrow--cyan">// Issue Timeline // 2K27</span>
-            <h2 className="section-heading">Important Dates &amp; Schedule</h2>
             <p className="section-lead">Preview each day's lineup and save events to build your own schedule.</p>
           </div>
         </ScrollReveal>
@@ -57,7 +56,7 @@ export function DatesSection({ view, onChangeView, saved, onOpenEvent, onToggleS
           ) : (
             <>
               <p className="program-note">
-                {savedView ? 'Saved on this device. Possible clashes are marked where sample times overlap or share a start time.' : 'Preview schedule. Times are provisional and shown in IST.'}
+                {savedView ? 'Saved on this device. Possible clashes are marked where times overlap or share a start time.' : 'Times are provisional and shown in IST.'}
               </p>
               {days.map(({ id, dateLabel }) => {
                 const issue = scheduleIssues.find((item) => item.day === id);

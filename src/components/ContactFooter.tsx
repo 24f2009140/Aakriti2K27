@@ -117,7 +117,6 @@ export function ContactFooter() {
           <span>
             &copy; 2027 {siteConfig.fullTitle} &bull; {siteConfig.hostFullName}. All rights reserved.
           </span>
-          <span>Data configured via src/config/siteConfig.ts &amp; src/data/</span>
         </div>
       </div>
     </footer>

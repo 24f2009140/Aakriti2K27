@@ -51,10 +51,6 @@ export function AboutSection() {
               className="glow-card about-story"
               style={{ '--accent': '0, 240, 255' } as React.CSSProperties}
             >
-            <span className="section-eyebrow section-eyebrow--magenta">
-              // Origin Story // About
-            </span>
-
             <h2>
               Not Just an Event. <span>A New Issue.</span>
             </h2>

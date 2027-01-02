@@ -51,10 +51,10 @@ export const eventChapters: EventChapter[] = [
         description:
           'Collaborative software and hardware prototyping challenge judged on originality, execution, and campus impact.',
         schedule: { days: [1], start: '10:00', durationMinutes: 24 * 60 },
-        venue: 'Main Innovation Block — Hall A (Placeholder)',
+        venue: 'Main Innovation Block — Hall A',
         registration: 'Team of 2–4 • Fee details to be announced',
         registrationLink: { href: hackathonConfig.routePath, label: 'Hackathon registration' },
-        coordinators: 'Tech Lead Name (Placeholder)',
+        coordinators: 'Tech Lead Name',
       },
       {
         id: 'tech-robo-arena',
@@ -62,9 +62,9 @@ export const eventChapters: EventChapter[] = [
         description:
           'Autonomous and manually controlled bots navigate precision obstacle courses in head-to-head knockout rounds.',
         schedule: { days: [1], start: '14:00' },
-        venue: 'Central Courtyard Arena (Placeholder)',
+        venue: 'Central Courtyard Arena',
         registration: 'Team of 2–3 • Registration opens soon',
-        coordinators: 'Robotics Coordinator (Placeholder)',
+        coordinators: 'Robotics Coordinator',
       },
     ],
   },
@@ -86,9 +86,9 @@ export const eventChapters: EventChapter[] = [
         description:
           'Curated movie and short-film screenings inside a darkened theater room with full audio-visual immersion.',
         schedule: { days: [1, 2] },
-        venue: 'Theater Room (Placeholder)',
+        venue: 'Theater Room',
         registration: 'Limited seating • Pass details TBA',
-        coordinators: 'Event Coordinator (Placeholder)',
+        coordinators: 'Event Coordinator',
       },
     ],
   },
@@ -110,9 +110,9 @@ export const eventChapters: EventChapter[] = [
         description:
           'Double-elimination PC tournament with live spectator screens and shoutcasted grand finals.',
         schedule: { days: [1, 2], start: '11:00' },
-        venue: 'Seminar Hall C — LAN Zone (Placeholder)',
+        venue: 'Seminar Hall C — LAN Zone',
         registration: '5-Player Squad • BYOG / Rig specs TBA',
-        coordinators: 'Esports Lead (Placeholder)',
+        coordinators: 'Esports Lead',
       },
       {
         id: 'game-console-cup',
@@ -120,9 +120,9 @@ export const eventChapters: EventChapter[] = [
         description:
           'Fast-paced 1v1 sports and fighting game brackets open to casual and competitive players.',
         schedule: { days: [2], start: '11:30' },
-        venue: 'Student Activity Lounge (Placeholder)',
+        venue: 'Student Activity Lounge',
         registration: 'Individual Entry • On-spot slots subject to availability',
-        coordinators: 'Gaming Coordinator (Placeholder)',
+        coordinators: 'Gaming Coordinator',
       },
     ],
   },
@@ -144,9 +144,9 @@ export const eventChapters: EventChapter[] = [
         description:
           'Hands-on session exploring modern generative tools, deployment workflows, and practical student projects.',
         schedule: { days: [1], start: '11:00' },
-        venue: 'Computer Center 2 (Placeholder)',
+        venue: 'Computer Center 2',
         registration: 'Individual • Certificate of participation included',
-        coordinators: 'Workshop Lead (Placeholder)',
+        coordinators: 'Workshop Lead',
       },
       {
         id: 'ws-fab-lab',
@@ -154,9 +154,9 @@ export const eventChapters: EventChapter[] = [
         description:
           'Guided walkthrough from CAD concept to printed enclosure and sensor-driven microcontroller demo.',
         schedule: { days: [2], start: '10:30' },
-        venue: 'Maker Lab Wing (Placeholder)',
+        venue: 'Maker Lab Wing',
         registration: 'Limited seats • Pre-registration required',
-        coordinators: 'Lab Coordinator (Placeholder)',
+        coordinators: 'Lab Coordinator',
       },
     ],
   },
@@ -178,9 +178,9 @@ export const eventChapters: EventChapter[] = [
         description:
           'Knockout custom-room matches and grand finals played across classic battle royale and clash squad rounds.',
         schedule: { days: [1, 2] },
-        venue: 'Gaming Arena / Seminar Hall (Placeholder)',
+        venue: 'Gaming Arena / Seminar Hall',
         registration: '4-Player Squad • Entry rules TBA',
-        coordinators: 'Esports Coordinator (Placeholder)',
+        coordinators: 'Esports Coordinator',
       },
     ],
   },
@@ -202,9 +202,9 @@ export const eventChapters: EventChapter[] = [
         description:
           'Timed circle showdown where blindfolded contestants track footsteps and dodge-runners using a soft foam bat.',
         schedule: { days: [1, 2] },
-        venue: 'Central Open Lawn (Placeholder)',
+        venue: 'Central Open Lawn',
         registration: 'Individual / On-spot entry • Rules TBA',
-        coordinators: 'Fun Events Coordinator (Placeholder)',
+        coordinators: 'Fun Events Coordinator',
       },
     ],
   },

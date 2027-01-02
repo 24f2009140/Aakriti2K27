@@ -38,9 +38,10 @@ function getCountdown(): CountdownState {
 
 interface HeroSectionProps {
   titleRef: RefObject<HTMLHeadingElement | null>;
+  onNavigateHackathon?: () => void;
 }
 
-export function HeroSection({ titleRef }: HeroSectionProps) {
+export function HeroSection({ titleRef, onNavigateHackathon }: HeroSectionProps) {
   const [countdown, setCountdown] = useState<CountdownState>(getCountdown);
   const [modalOpen, setModalOpen] = useState(false);
   const [submittedPass, setSubmittedPass] = useState<{
@@ -210,10 +211,21 @@ export function HeroSection({ titleRef }: HeroSectionProps) {
 
         {/* CTAs */}
         <div className="cta-row">
-          <button type="button" className="cta-primary" onClick={openModal}>
-            <span>Register Now</span>
+          <a
+            href="/hackathon/register"
+            className="cta-primary"
+            onClick={(e) => {
+              if (onNavigateHackathon) {
+                e.preventDefault();
+                onNavigateHackathon();
+              } else {
+                openModal();
+              }
+            }}
+          >
+            <span>Hackathon</span>
             <ArrowRight size={18} strokeWidth={2.8} aria-hidden="true" />
-          </button>
+          </a>
           <a href="#events" className="cta-secondary">
             <span>Explore Events</span>
           </a>

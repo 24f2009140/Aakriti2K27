@@ -60,7 +60,6 @@ export function FaqSection() {
             <span className="section-eyebrow section-eyebrow--cyan">
               // Knowledge Base // FAQ
             </span>
-            <h2 className="section-heading">Frequently Asked Questions</h2>
             <p className="section-lead">
               Quick answers for attendees, teams, and visiting colleges preparing for{' '}
               <strong>{siteConfig.fullTitle}</strong>.

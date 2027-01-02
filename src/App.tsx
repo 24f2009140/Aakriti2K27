@@ -95,7 +95,10 @@ export function App() {
             <HackathonRegisterPage onNavigateHome={() => navigate('/')} />
           ) : (
             <>
-              <HeroSection titleRef={heroTitleRef} />
+              <HeroSection
+                titleRef={heroTitleRef}
+                onNavigateHackathon={() => navigate(hackathonConfig.routePath)}
+              />
               <SponsorsMarquee />
               <AboutSection />
               <FestivalProgram />
