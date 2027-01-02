@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { DatesSection, type ScheduleView } from './DatesSection';
 import { EventPanel, type EventPanelSelection } from './EventPanel';
 import { EventsSection } from './EventsSection';
 import { findProgramEvent } from '../data/festivalProgram';
@@ -19,7 +18,6 @@ function readSavedEvents(): string[] {
 }
 
 export function FestivalProgram() {
-  const [scheduleView, setScheduleView] = useState<ScheduleView>(1);
   const [selection, setSelection] = useState<EventPanelSelection | undefined>(() =>
     findProgramEvent(new URLSearchParams(window.location.search).get('event')),
   );
@@ -56,10 +54,7 @@ export function FestivalProgram() {
   };
 
   const viewSaved = () => {
-    setScheduleView('saved');
-    const tab = document.getElementById('saved-schedule-view');
-    tab?.focus({ preventScroll: true });
-    document.getElementById('schedule')?.scrollIntoView();
+    document.getElementById('events')?.scrollIntoView();
   };
 
   const closePanel = () => {
@@ -78,13 +73,6 @@ export function FestivalProgram() {
 
   return (
     <>
-      <DatesSection
-        view={scheduleView}
-        onChangeView={setScheduleView}
-        saved={saved}
-        onOpenEvent={setSelection}
-        onToggleSaved={toggleSaved}
-      />
       <EventsSection onOpen={setSelection} onViewSaved={viewSaved} savedCount={saved.length} />
       {selection && (
         <EventPanel

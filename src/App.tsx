@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AboutSection } from './components/AboutSection';
 import { ComicIntro } from './components/ComicIntro';
 import { ContactFooter } from './components/ContactFooter';
 import { CoordinatorsSection } from './components/CoordinatorsSection';
-import { FaqSection } from './components/FaqSection';
 import { FestivalProgram } from './components/FestivalProgram';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { CursorSpotlight, ScrollProgressBar, ScrollToTopButton } from './components/ScrollFX';
-import { SponsorsMarquee } from './components/SponsorsMarquee';
 import { hackathonConfig } from './config/hackathonConfig';
 import { AuthProvider } from './context/AuthContext';
 import { findProgramEvent } from './data/festivalProgram';
@@ -99,11 +96,8 @@ export function App() {
                 titleRef={heroTitleRef}
                 onNavigateHackathon={() => navigate(hackathonConfig.routePath)}
               />
-              <SponsorsMarquee />
-              <AboutSection />
               <FestivalProgram />
               <CoordinatorsSection />
-              <FaqSection />
             </>
           )}
         </main>

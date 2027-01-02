@@ -40,9 +40,7 @@ export const siteConfig = {
 
   navigation: [
     { label: 'Home', href: '#home' },
-    { label: 'About', href: '#about' },
     { label: 'Events', href: '#events' },
-    { label: 'Schedule', href: '#schedule' },
     { label: 'Coordinators', href: '#coordinators' },
     { label: 'Contact', href: '#contact' },
   ],
