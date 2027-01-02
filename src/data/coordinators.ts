@@ -32,6 +32,7 @@ export interface CoordinatorProfile {
   department: string;
   yearOrRole?: string;
   image: string;
+  imagePosition?: string;
   description: string;
   contact: string;
   linkedinUrl?: string;
@@ -137,6 +138,20 @@ export const coordinators: CoordinatorProfile[] = [
     dossierCode: 'OV-01',
   },
   {
+    id: 'stu-sai-sathwik-vangala',
+    name: 'Sai Sathwik Vangala',
+    designation: 'Overall Co-ordinator',
+    category: 'student',
+    group: 'Overall Co-ordinator',
+    department: 'Overall',
+    image: '/images/coordinators/students/sai-sathwik-vangala.jpg',
+    imagePosition: '50% 62%',
+    description: '',
+    contact: '',
+    linkedinUrl: 'https://www.linkedin.com/in/sai-sathwik-vangala-a16088378',
+    dossierCode: 'OV-02',
+  },
+  {
     id: 'stu-sulekha-kumari',
     name: 'Sulekha Kumari',
     designation: 'Overall Co-ordinator',
@@ -147,7 +162,7 @@ export const coordinators: CoordinatorProfile[] = [
     description: '',
     contact: '',
     linkedinUrl: 'https://www.linkedin.com/in/sulekha-kumari06',
-    dossierCode: 'OV-02',
+    dossierCode: 'OV-03',
   },
 
   // 2. Tech Co-ordinator (Anirudh, Swetha, Vaishali, Raj Chandra)
@@ -198,6 +213,7 @@ export const coordinators: CoordinatorProfile[] = [
     group: 'Tech Co-ordinator',
     department: 'Tech',
     image: '/images/coordinators/students/pasupunuti-raj-chandra.jpg',
+    imagePosition: '64% 58%',
     description: '',
     contact: '',
     linkedinUrl: 'https://www.linkedin.com/in/pasupunuti-raj-chandra-',
@@ -258,6 +274,19 @@ export const coordinators: CoordinatorProfile[] = [
     dossierCode: 'DN-04',
   },
   {
+    id: 'stu-sanapathi-jayanth',
+    name: 'Sanapathi Jayanth',
+    designation: 'Dance Co-ordinator',
+    category: 'student',
+    group: 'Dance Co-ordinator',
+    department: 'Dance',
+    image: '/images/coordinators/students/sanapathi-jayanth.jpeg',
+    description: '',
+    contact: '',
+    linkedinUrl: 'https://www.linkedin.com/in/sanapathi-jayanth-951584396/',
+    dossierCode: 'DN-05',
+  },
+  {
     id: 'stu-kanakam-alekhya',
     name: 'Alekhya Kanakam',
     designation: 'Dance Co-ordinator',
@@ -268,7 +297,7 @@ export const coordinators: CoordinatorProfile[] = [
     description: '',
     contact: '',
     linkedinUrl: 'https://www.linkedin.com/in/alekhya-kanakam-6811a73b1',
-    dossierCode: 'DN-05',
+    dossierCode: 'DN-06',
   },
   {
     id: 'stu-bhukya-hemalatha',
@@ -281,7 +310,7 @@ export const coordinators: CoordinatorProfile[] = [
     description: '',
     contact: '',
     linkedinUrl: 'https://www.linkedin.com/in/bhukya-hemalatha-0342b4435',
-    dossierCode: 'DN-06',
+    dossierCode: 'DN-07',
   },
   {
     id: 'stu-chanagonda-akshitha',
@@ -294,7 +323,7 @@ export const coordinators: CoordinatorProfile[] = [
     description: '',
     contact: '',
     linkedinUrl: 'https://www.linkedin.com/in/akshitha-chanagonda-4b28573b8',
-    dossierCode: 'DN-07',
+    dossierCode: 'DN-08',
   },
 
   // 4. Social Media Co-ordinator

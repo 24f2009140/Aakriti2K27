@@ -173,6 +173,7 @@ function StudentCoordinatorTile({ profile }: { profile: CoordinatorProfile }) {
           src={imgFailed ? assets.fallbacks.portrait : profile.image}
           alt={profile.name}
           loading="lazy"
+          style={profile.imagePosition ? { objectPosition: profile.imagePosition } : undefined}
           onError={() => setImgFailed(true)}
         />
       </div>
