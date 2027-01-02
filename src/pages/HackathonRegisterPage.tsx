@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  CalendarPlus,
   Check,
   CheckCircle2,
   Copy,
@@ -180,6 +181,49 @@ export function HackathonRegisterPage({
       // Clipboard API fallback ignored silently
     }
   };
+
+  const handleDownloadIcs = () => {
+    if (!existingReg) return;
+    const summary = `${siteConfig.fullTitle} — Fest & Hackathon`;
+    const description = `Registered participant: ${existingReg.certificateName} (${existingReg.registrationCode})\\nEmail: ${existingReg.email}\\nCollege: ${existingReg.college}`;
+    const location = siteConfig.contact.venue;
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//AAKRITI 2K27//JNTUH UCEM//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      `UID:${existingReg.registrationCode}@aakriti2k27`,
+      'DTSTART;VALUE=DATE:20270127',
+      'DTEND;VALUE=DATE:20270129',
+      `SUMMARY:${summary}`,
+      `DESCRIPTION:${description}`,
+      `LOCATION:${location}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'aakriti-2k27.ics';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const googleCalendarUrl = existingReg
+    ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+        `${siteConfig.fullTitle} — Fest & Hackathon`,
+      )}&dates=20270127/20270129&location=${encodeURIComponent(
+        siteConfig.contact.venue,
+      )}&details=${encodeURIComponent(
+        `Registration ID: ${existingReg.registrationCode}\nParticipant: ${existingReg.certificateName}\nEmail: ${existingReg.email}`,
+      )}`
+    : '#';
 
   return (
     <section className="section-block halftone-dark hack-page">
@@ -378,6 +422,28 @@ export function HackathonRegisterPage({
                     {existingReg.department} • {existingReg.academicYear}
                   </span>
                 </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <button
+                  type="button"
+                  onClick={handleDownloadIcs}
+                  className="comic-btn comic-btn--yellow"
+                  style={{ padding: '0.6rem 1.05rem', fontSize: '0.82rem' }}
+                >
+                  <CalendarPlus size={16} aria-hidden="true" />
+                  <span>Add to Calendar (.ics)</span>
+                </button>
+                <a
+                  href={googleCalendarUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="comic-btn comic-btn--outline"
+                  style={{ padding: '0.6rem 1.05rem', fontSize: '0.82rem', textDecoration: 'none' }}
+                >
+                  <CalendarPlus size={16} aria-hidden="true" />
+                  <span>Google Calendar</span>
+                </a>
               </div>
 
               <p className="hack-card-note">

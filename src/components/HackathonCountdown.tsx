@@ -9,7 +9,17 @@ interface TimeLeft {
   expired: boolean;
 }
 
-function computeTimeLeft(targetIso: string): TimeLeft {
+function computeTimeLeft(targetIso: string | null): TimeLeft {
+  if (!targetIso) {
+    return {
+      days: '--',
+      hours: '--',
+      minutes: '--',
+      seconds: '--',
+      expired: false,
+    };
+  }
+
   const targetMs = new Date(targetIso).getTime();
   const diff = targetMs - Date.now();
 
@@ -69,6 +79,7 @@ export function HackathonCountdown() {
   );
 
   useEffect(() => {
+    if (!hackathonConfig.countdownTargetIso) return;
     const interval = window.setInterval(() => {
       setTimeLeft(computeTimeLeft(hackathonConfig.countdownTargetIso));
     }, 1000);

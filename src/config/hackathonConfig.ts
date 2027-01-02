@@ -14,11 +14,11 @@ export const hackathonConfig = {
 
   /**
    * Countdown Target Date (ISO 8601 with timezone offset).
-   * Currently aligned to AAKRITI 2K27 Day 1 midnight IST (configured in siteConfig).
-   * Replace with the exact hackathon start/deadline timestamp when announced.
+   * Set to `null` while the hackathon date is TBD.
    */
-  countdownTargetIso: '2027-01-27T00:00:00+05:30',
-  countdownLabel: 'HACKATHON BEGINS IN // 27 JAN 2027 (IST)',
+  countdownTargetIso: null as string | null,
+  countdownLabel: 'HACKATHON DATE // TBD',
+  countdownTbdNote: 'DATE TO BE ANNOUNCED',
   countdownExpiredLabel: 'HACKATHON CLOCK REACHED ZERO — CHECK DESK FOR STATUS',
 
   academicYears: [
