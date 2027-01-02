@@ -236,13 +236,9 @@ export function HeroSection({ titleRef, onNavigateHackathon }: HeroSectionProps)
       <footer className="hero-footer">
         <div>
           <strong>LOC:</strong> Manthani, Telangana
-          <span className="sep">|</span>
-          <strong>NODE:</strong> 18.65&deg;N 79.67&deg;E
         </div>
         <div>
           <strong>STATUS:</strong> Kernel Online
-          <span className="sep">|</span>
-          <strong>{siteConfig.editionStamp}</strong>
         </div>
       </footer>
 
