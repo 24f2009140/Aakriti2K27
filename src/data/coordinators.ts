@@ -375,7 +375,7 @@ export const coordinators: CoordinatorProfile[] = [
     category: 'student',
     group: 'Art and Craft Co-ordinator',
     department: 'Art and Craft',
-    image: '/images/coordinators/students/gulla-nikith-kumar.png',
+    image: '/images/coordinators/students/gulla-nikith-kumar.jpg',
     description: '',
     contact: '',
     linkedinUrl: 'https://www.linkedin.com/in/nikith-kumar-gulla-296056363',
