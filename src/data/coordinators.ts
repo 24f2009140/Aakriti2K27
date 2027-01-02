@@ -138,6 +138,20 @@ export const coordinators: CoordinatorProfile[] = [
     dossierCode: 'OV-01',
   },
   {
+    id: 'stu-khansa-umema',
+    name: 'Khansa Umema',
+    designation: 'Overall Co-ordinator',
+    category: 'student',
+    group: 'Overall Co-ordinator',
+    department: 'Overall',
+    image: '/images/coordinators/students/khansa-umema.jpg',
+    imagePosition: '56% 30%',
+    description: '',
+    contact: '',
+    linkedinUrl: 'https://www.linkedin.com/in/khansa-umema-219b99382',
+    dossierCode: 'OV-02',
+  },
+  {
     id: 'stu-sai-sathwik-vangala',
     name: 'Sai Sathwik Vangala',
     designation: 'Overall Co-ordinator',
@@ -149,7 +163,7 @@ export const coordinators: CoordinatorProfile[] = [
     description: '',
     contact: '',
     linkedinUrl: 'https://www.linkedin.com/in/sai-sathwik-vangala-a16088378',
-    dossierCode: 'OV-02',
+    dossierCode: 'OV-03',
   },
   {
     id: 'stu-sulekha-kumari',
@@ -162,7 +176,7 @@ export const coordinators: CoordinatorProfile[] = [
     description: '',
     contact: '',
     linkedinUrl: 'https://www.linkedin.com/in/sulekha-kumari06',
-    dossierCode: 'OV-03',
+    dossierCode: 'OV-04',
   },
 
   // 2. Tech Co-ordinator (Anirudh, Swetha, Vaishali, Raj Chandra)
